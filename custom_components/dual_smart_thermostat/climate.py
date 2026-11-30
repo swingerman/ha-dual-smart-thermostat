@@ -630,7 +630,7 @@ class DualSmartThermostat(ClimateEntity, RestoreEntity):
         self._target_temp = self.environment.target_temp
         self._target_temp_high = self.environment.target_temp_high
         self._target_temp_low = self.environment.target_temp_low
-        self._attr_temperature_unit = unit
+        self._attr_native_temperature_unit = unit
 
         self._target_humidity = self.environment.target_humidity
         self._cur_humidity = self.environment.cur_humidity
@@ -1099,7 +1099,7 @@ class DualSmartThermostat(ClimateEntity, RestoreEntity):
         return self.precision
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the sensor temperature."""
         return self.environment.cur_temp
 
@@ -1146,17 +1146,17 @@ class DualSmartThermostat(ClimateEntity, RestoreEntity):
         return self.hvac_device.hvac_action
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the temperature we try to reach."""
         return self.environment.target_temp
 
     @property
-    def target_temperature_high(self) -> float | None:
+    def native_target_temperature_high(self) -> float | None:
         """Return the upper bound temperature."""
         return self.environment.target_temp_high
 
     @property
-    def target_temperature_low(self) -> float | None:
+    def native_target_temperature_low(self) -> float | None:
         """Return the lower bound temperature."""
         return self.environment.target_temp_low
 
