@@ -13,7 +13,7 @@ isort
 black
 codespell
 mypy
-ruff>=0.16.1
+ruff>=0.17.6
 colorlog
 # Security and quality tools
 safety
