@@ -6,7 +6,7 @@ pytest>=8.4.2
 pytest-cov>=7.1.0
 # NOTE: pytest-asyncio is hard-pinned by pytest-homeassistant, so the exact version is delivered
 # transitively; this floor just documents the 0.x -> 1.x major.
-pytest-asyncio>=1.4.0
+pytest-asyncio>=1.5.0
 # Code formatting and linting
 pre-commit
 isort
