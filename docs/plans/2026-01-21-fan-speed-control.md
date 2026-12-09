@@ -1048,7 +1048,7 @@ Expected: May show formatting or import issues
 **Step 2: Auto-fix linting issues**
 
 Run: `./scripts/docker-lint --fix`
-Expected: Automatically fixes isort, black, ruff issues
+Expected: Automatically fixes isort, black issues
 
 **Step 3: Run linting again to verify**
 

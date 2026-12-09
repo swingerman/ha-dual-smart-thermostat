@@ -37,9 +37,10 @@ updates:
     ignore:
       # Dependabot should not update Home Assistant as that should match the homeassistant key in hacs.json
       - dependency-name: "homeassistant"
-      # Ignore major version updates for critical dependencies
+      # pytest-homeassistant pins these exactly; bumping pytest-homeassistant is the only way they change
       - dependency-name: "pytest"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: "pytest-asyncio"
+      # Ignore major version updates for critical dependencies
       - dependency-name: "black"
         update-types: ["version-update:semver-major"]
       - dependency-name: "isort"

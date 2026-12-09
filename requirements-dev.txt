@@ -1,19 +1,14 @@
 -r requirements.txt
 pip>=26.3,<27.0
 pytest-homeassistant==2026.11.3
-# Explicit pytest dependencies (may be transitive from pytest-homeassistant)
-pytest>=8.4.2
+# pytest-homeassistant pins pytest, pytest-asyncio and friends exactly; don't re-pin them here.
 pytest-cov>=7.1.0
-# NOTE: pytest-asyncio is hard-pinned by pytest-homeassistant, so the exact version is delivered
-# transitively; this floor just documents the 0.x -> 1.x major.
-pytest-asyncio>=1.4.0
 # Code formatting and linting
 pre-commit
 isort
 black
 codespell
 mypy
-ruff>=0.16.1
 colorlog
 # Security and quality tools
 safety

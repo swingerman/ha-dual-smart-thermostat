@@ -384,7 +384,7 @@ the priority engine and consume this property."
 ./scripts/docker-lint
 ```
 
-Expected: isort, black, flake8, and ruff are clean on the two touched files. Any codespell findings should be in pre-existing files only (e.g., `htmlcov/`, `config/deps/`, `schemas.py`, `config_flow.py` — confirmed pre-existing noise on master). If `./scripts/docker-lint --fix` modifies files, commit the fixes:
+Expected: isort, black, and flake8 are clean on the two touched files. Any codespell findings should be in pre-existing files only (e.g., `htmlcov/`, `config/deps/`, `schemas.py`, `config_flow.py` — confirmed pre-existing noise on master). If `./scripts/docker-lint --fix` modifies files, commit the fixes:
 
 ```bash
 git add -u

@@ -22,7 +22,7 @@ This repo runs tests and lint only inside Docker:
 ./scripts/docker-lint --fix
 ```
 
-Do NOT call `pytest`, `black`, `isort`, `flake8`, or `ruff` directly.
+Do NOT call `pytest`, `black`, `isort`, or `flake8` directly.
 
 ---
 
@@ -1726,7 +1726,7 @@ display, and the action-reason sensor's auto_priority_* values."
 ./scripts/docker-lint
 ```
 
-Expected: isort, black, flake8, ruff clean on the changed files. Codespell findings should match the pre-existing master baseline (htmlcov/*, config/deps/*, schemas.py, config_flow.py, options_flow.py — pre-existing, not introduced by this branch).
+Expected: isort, black, flake8 clean on the changed files. Codespell findings should match the pre-existing master baseline (htmlcov/*, config/deps/*, schemas.py, config_flow.py, options_flow.py — pre-existing, not introduced by this branch).
 
 If lint surfaces any net-new issue:
 
