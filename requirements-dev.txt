@@ -1,5 +1,5 @@
 -r requirements.txt
-pip>=26.1.2,<27.0
+pip>=26.3,<27.0
 pytest-homeassistant==2026.11.3
 # Explicit pytest dependencies (may be transitive from pytest-homeassistant)
 pytest>=8.4.2
