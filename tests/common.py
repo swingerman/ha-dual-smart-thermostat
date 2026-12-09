@@ -50,7 +50,6 @@ import homeassistant.util.dt as dt_util
 from pytest_homeassistant.common import (  # noqa: F401
     MockEntityPlatform,
     mock_restore_cache,
-    mock_restore_cache_with_extra_data,
 )
 import voluptuous as vol
 
