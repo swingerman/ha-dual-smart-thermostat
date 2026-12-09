@@ -39,7 +39,6 @@ coverage.xml
 dmypy.json
 
 # Linting and formatting
-.ruff_cache
 
 # IDE and editor files
 .vscode

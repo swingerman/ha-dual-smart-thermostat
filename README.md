@@ -1489,12 +1489,10 @@ isort . --check-only --diff    # Import sorting
 black --check .                 # Code formatting
 flake8 .                        # Style/linting
 codespell                       # Spell checking
-ruff check .                    # Modern Python linter
 
 # Auto-fix issues
 isort .                         # Fix imports
 black .                         # Fix formatting
-ruff check . --fix              # Fix ruff issues
 
 # Or use Docker to run all checks
 ./scripts/docker-lint           # Check all

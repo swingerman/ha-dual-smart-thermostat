@@ -48,7 +48,7 @@ HA_VERSION=2025.2.0 docker-compose build dev
 ### 3. Run Linting
 
 ```bash
-# Check all linting rules (isort, black, flake8, codespell, ruff)
+# Check all linting rules (isort, black, flake8, codespell)
 ./scripts/docker-lint
 
 # Auto-fix issues where possible
@@ -125,7 +125,7 @@ The `docker-lint` script runs all linting checks required before committing:
 # Check all linting rules
 ./scripts/docker-lint
 
-# Auto-fix issues (isort, black, ruff)
+# Auto-fix issues (isort, black)
 ./scripts/docker-lint --fix
 ```
 
@@ -134,7 +134,6 @@ The linting checks include:
 - **black** - Code formatting (88 character line length)
 - **flake8** - Style/linting
 - **codespell** - Spell checking
-- **ruff** - Modern Python linter
 
 ### Interactive Development
 
