@@ -1,6 +1,6 @@
 -r requirements.txt
 pip>=26.3,<27.0
-pytest-homeassistant==2026.11.3
+pytest-homeassistant==2026.12.0
 # pytest-homeassistant pins pytest, pytest-asyncio and friends exactly; don't re-pin them here.
 pytest-cov>=7.1.0
 # Code formatting and linting
