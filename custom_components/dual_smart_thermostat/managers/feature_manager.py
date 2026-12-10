@@ -18,9 +18,11 @@ if TYPE_CHECKING:
 
 from ..const import (
     ATTR_FAN_MODE,
+    AUX_RESET_DAY,
     CONF_AC_MODE,
     CONF_AUX_HEATER,
     CONF_AUX_HEATING_DUAL_MODE,
+    CONF_AUX_HEATING_RESET,
     CONF_AUX_HEATING_TIMEOUT,
     CONF_CONTROL_STYLE,
     CONF_COOLER,
@@ -93,6 +95,7 @@ class FeatureManager(StateManager):
         self._aux_heater_entity_id = config.get(CONF_AUX_HEATER)
         self._aux_heater_timeout = config.get(CONF_AUX_HEATING_TIMEOUT)
         self._aux_heater_dual_mode = config.get(CONF_AUX_HEATING_DUAL_MODE)
+        self._aux_heater_reset = config.get(CONF_AUX_HEATING_RESET, AUX_RESET_DAY)
 
         self._heat_cool_mode = config.get(CONF_HEAT_COOL_MODE)
         self._default_support_flags = (
@@ -204,6 +207,11 @@ class FeatureManager(StateManager):
     def aux_heater_dual_mode(self) -> bool:
         """Return the aux heater dual mode."""
         return self._aux_heater_dual_mode
+
+    @property
+    def aux_heater_reset(self) -> str:
+        """Return when the aux heater memory resets: day or cycle."""
+        return self._aux_heater_reset
 
     @property
     def is_configured_for_fan_mode(self) -> bool:

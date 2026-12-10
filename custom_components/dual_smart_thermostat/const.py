@@ -59,6 +59,10 @@ CONF_HEATER = "heater"
 CONF_AUX_HEATER = "secondary_heater"
 CONF_AUX_HEATING_TIMEOUT = "secondary_heater_timeout"
 CONF_AUX_HEATING_DUAL_MODE = "secondary_heater_dual_mode"
+CONF_AUX_HEATING_RESET = "secondary_heater_reset"
+AUX_RESET_DAY = "day"
+AUX_RESET_CYCLE = "cycle"
+AUX_RESET_MODES = [AUX_RESET_DAY, AUX_RESET_CYCLE]
 CONF_COOLER = "cooler"
 
 CONF_DRYER = "dryer"

@@ -14,10 +14,13 @@ import voluptuous as vol
 from .climate_roles import climate_control_keys
 from .config_validation import validate_config_with_models
 from .const import (
+    AUX_RESET_DAY,
+    AUX_RESET_MODES,
     CONF_AC_MODE,
     CONF_AUTO_OUTSIDE_DELTA_BOOST,
     CONF_AUX_HEATER,
     CONF_AUX_HEATING_DUAL_MODE,
+    CONF_AUX_HEATING_RESET,
     CONF_AUX_HEATING_TIMEOUT,
     CONF_COLD_TOLERANCE,
     CONF_COOL_TOLERANCE,
@@ -61,7 +64,7 @@ from .feature_steps import (
     PresetsSteps,
 )
 from .flow_utils import ExcludeOwnEntity
-from .schema_utils import get_tolerance_selector
+from .schema_utils import get_select_selector, get_tolerance_selector
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -762,6 +765,13 @@ class OptionsFlowHandler(ExcludeOwnEntity, OptionsFlowWithReload):
                 default=current_config.get(CONF_AUX_HEATING_DUAL_MODE, False),
             )
         ] = selector.BooleanSelector()
+
+        schema_dict[
+            vol.Optional(
+                CONF_AUX_HEATING_RESET,
+                default=current_config.get(CONF_AUX_HEATING_RESET, AUX_RESET_DAY),
+            )
+        ] = get_select_selector(AUX_RESET_MODES, translation_key=CONF_AUX_HEATING_RESET)
 
         return self.async_show_form(
             step_id="dual_stage_options",

@@ -78,10 +78,12 @@ from .const import (
     ATTR_PREV_TARGET,
     ATTR_PREV_TARGET_HIGH,
     ATTR_PREV_TARGET_LOW,
+    AUX_RESET_MODES,
     CONF_AC_MODE,
     CONF_AUTO_OUTSIDE_DELTA_BOOST,
     CONF_AUX_HEATER,
     CONF_AUX_HEATING_DUAL_MODE,
+    CONF_AUX_HEATING_RESET,
     CONF_AUX_HEATING_TIMEOUT,
     CONF_COLD_TOLERANCE,
     CONF_COMFORT_FLOOR_MAX_AIR_OVERSHOOT,
@@ -177,6 +179,7 @@ PRESET_SCHEMA = {
 SECONDARY_HEATING_SCHEMA = {
     vol.Optional(CONF_AUX_HEATER): cv.entity_id,
     vol.Optional(CONF_AUX_HEATING_DUAL_MODE): cv.boolean,
+    vol.Optional(CONF_AUX_HEATING_RESET): vol.In(AUX_RESET_MODES),
     vol.Optional(CONF_AUX_HEATING_TIMEOUT): vol.All(
         cv.time_period, cv.positive_timedelta
     ),

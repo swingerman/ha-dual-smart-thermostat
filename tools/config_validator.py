@@ -27,6 +27,7 @@ class ConfigValidator:
             # Secondary heating dependencies
             "secondary_heater_timeout": "secondary_heater",
             "secondary_heater_dual_mode": "secondary_heater",
+            "secondary_heater_reset": "secondary_heater",
             # Floor heating dependencies
             "max_floor_temp": "floor_sensor",
             "min_floor_temp": "floor_sensor",
@@ -231,6 +232,7 @@ class ConfigValidator:
                     "secondary_heater",
                     "secondary_heater_timeout",
                     "secondary_heater_dual_mode",
+                    "secondary_heater_reset",
                 ],
                 "configured": [],
             },

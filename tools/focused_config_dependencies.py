@@ -73,6 +73,13 @@ class FocusedConfigDependencies:
                     description="Dual mode operation only works when secondary heater is defined",
                     example="secondary_heater: switch.aux_heater → secondary_heater_dual_mode: true",
                 ),
+                ConfigDependency(
+                    source="secondary_heater",
+                    target="secondary_heater_reset",
+                    type=DependencyType.ENABLES,
+                    description="Resetting the secondary heater memory per cycle only works when secondary heater is defined",
+                    example="secondary_heater: switch.aux_heater → secondary_heater_reset: cycle",
+                ),
             ]
         )
 
@@ -355,7 +362,11 @@ class FocusedConfigDependencies:
             "two_stage_heating": {
                 "description": "Two-stage heating with auxiliary heater",
                 "required": ["secondary_heater"],
-                "optional": ["secondary_heater_timeout", "secondary_heater_dual_mode"],
+                "optional": [
+                    "secondary_heater_timeout",
+                    "secondary_heater_dual_mode",
+                    "secondary_heater_reset",
+                ],
                 "example": {
                     "secondary_heater": "switch.aux_heater",
                     "secondary_heater_timeout": "00:05:00",

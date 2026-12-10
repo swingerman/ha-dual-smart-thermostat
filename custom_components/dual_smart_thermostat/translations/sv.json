@@ -49,6 +49,12 @@
         "dry": "Avfuktningsläge"
       }
     },
+    "secondary_heater_reset": {
+      "options": {
+        "day": "En gång om dagen",
+        "cycle": "Varje cykel"
+      }
+    },
     "control_style": {
       "options": {
         "on_off": "Av/på (termostaten avgör)",
@@ -322,12 +328,14 @@
         "data": {
           "secondary_heater": "Brytare för sekundär värmare",
           "secondary_heater_timeout": "Tidsgräns för sekundär värmare",
-          "secondary_heater_dual_mode": "Behåll primär värmare på när sekundär startar"
+          "secondary_heater_dual_mode": "Behåll primär värmare på när sekundär startar",
+          "secondary_heater_reset": "När den primära värmaren får första försöket"
         },
         "data_description": {
           "secondary_heater": "Entitets-ID för extra/sekundär värmarbrytare. Aktiveras när den primära värmaren inte kan upprätthålla temperaturen, vilket ger ytterligare värmekapacitet vid extremt kalla förhållanden.",
           "secondary_heater_timeout": "Tid att vänta innan den sekundära värmaren aktiveras efter att den primära värmaren startat. Förhindrar att båda värmarna startar samtidigt och ger den primära värmaren tid att nå måltemperaturen.",
-          "secondary_heater_dual_mode": "Vad som händer med den primära värmaren när den har gått hela tidsgränsen utan att nå målet. På: den primära förblir på och den sekundära läggs till, och resten av dagen startar båda tillsammans. Av: den primära stängs av och den sekundära tar över, och resten av dagen använder varje värmecykel bara den sekundära. Oavsett får den primära första försöket igen nästa dag."
+          "secondary_heater_dual_mode": "Vad som händer med den primära värmaren när den har gått hela tidsgränsen utan att nå målet. På: den primära förblir på och den sekundära läggs till, och resten av dagen startar båda tillsammans. Av: den primära stängs av och den sekundära tar över, och resten av dagen använder varje värmecykel bara den sekundära. Oavsett får den primära första försöket igen nästa dag.",
+          "secondary_heater_reset": "En gång om dagen: efter att den sekundära har gått startar senare cykler samma dag direkt på den sekundära. Varje cykel: när målet nås nollställs detta, så varje cykel startar på den primära och den sekundära ansluter först efter tidsgränsen."
         }
       },
       "floor_heating": {
@@ -845,12 +853,14 @@
         "data": {
           "secondary_heater": "Brytare för sekundär värmare",
           "secondary_heater_timeout": "Tidsgräns för sekundär värmare",
-          "secondary_heater_dual_mode": "Behåll primär värmare på när sekundär startar"
+          "secondary_heater_dual_mode": "Behåll primär värmare på när sekundär startar",
+          "secondary_heater_reset": "När den primära värmaren får första försöket"
         },
         "data_description": {
           "secondary_heater": "Entitets-ID för extra/sekundär värmarbrytare. Ger ytterligare värmekapacitet vid behov.",
           "secondary_heater_timeout": "Tid att vänta innan den sekundära värmaren aktiveras efter att den primära värmaren startat.",
-          "secondary_heater_dual_mode": "Vad som händer med den primära värmaren när den har gått hela tidsgränsen utan att nå målet. På: den primära förblir på och den sekundära läggs till, och resten av dagen startar båda tillsammans. Av: den primära stängs av och den sekundära tar över, och resten av dagen använder varje värmecykel bara den sekundära. Oavsett får den primära första försöket igen nästa dag."
+          "secondary_heater_dual_mode": "Vad som händer med den primära värmaren när den har gått hela tidsgränsen utan att nå målet. På: den primära förblir på och den sekundära läggs till, och resten av dagen startar båda tillsammans. Av: den primära stängs av och den sekundära tar över, och resten av dagen använder varje värmecykel bara den sekundära. Oavsett får den primära första försöket igen nästa dag.",
+          "secondary_heater_reset": "En gång om dagen: efter att den sekundära har gått startar senare cykler samma dag direkt på den sekundära. Varje cykel: när målet nås nollställs detta, så varje cykel startar på den primära och den sekundära ansluter först efter tidsgränsen."
         }
       },
       "floor_options": {

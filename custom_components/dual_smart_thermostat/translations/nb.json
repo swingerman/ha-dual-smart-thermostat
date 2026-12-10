@@ -49,6 +49,12 @@
         "dry": "Tørkemodus"
       }
     },
+    "secondary_heater_reset": {
+      "options": {
+        "day": "En gang om dagen",
+        "cycle": "Hver syklus"
+      }
+    },
     "control_style": {
       "options": {
         "on_off": "Av/på (termostaten bestemmer)",
@@ -322,12 +328,14 @@
         "data": {
           "secondary_heater": "Bryter for sekundært varmeapparat",
           "secondary_heater_timeout": "Tidsavbrudd for sekundært varmeapparat",
-          "secondary_heater_dual_mode": "Behold primært varmeapparat på når sekundært starter"
+          "secondary_heater_dual_mode": "Behold primært varmeapparat på når sekundært starter",
+          "secondary_heater_reset": "Når det primære varmeapparatet får første forsøk"
         },
         "data_description": {
           "secondary_heater": "Enhets-ID for hjelpe-/sekundærvarmeapparatets bryter. Aktiveres når det primære varmeapparatet ikke kan opprettholde temperaturen, og gir ekstra oppvarmingskapasitet under ekstremt kalde forhold.",
           "secondary_heater_timeout": "Tid å vente før det sekundære varmeapparatet aktiveres etter at det primære varmeapparatet starter. Hindrer at begge varmeapparatene starter samtidig og gir det primære varmeapparatet tid til å nå måltemperaturen.",
-          "secondary_heater_dual_mode": "Hva som skjer med det primære varmeapparatet når det har gått hele tidsavbruddet uten å nå målet. På: det primære forblir på og det sekundære legges til, og resten av dagen starter begge sammen. Av: det primære slås av og det sekundære tar over, og resten av dagen bruker hver varmesyklus bare det sekundære. Uansett får det primære første forsøk igjen neste dag."
+          "secondary_heater_dual_mode": "Hva som skjer med det primære varmeapparatet når det har gått hele tidsavbruddet uten å nå målet. På: det primære forblir på og det sekundære legges til, og resten av dagen starter begge sammen. Av: det primære slås av og det sekundære tar over, og resten av dagen bruker hver varmesyklus bare det sekundære. Uansett får det primære første forsøk igjen neste dag.",
+          "secondary_heater_reset": "En gang om dagen: etter at det sekundære har gått, starter senere sykluser samme dag med det sekundære med en gang. Hver syklus: når målet nås, nullstilles dette, så hver syklus starter med det primære og det sekundære kommer først med etter tidsavbruddet."
         }
       },
       "floor_heating": {
@@ -845,12 +853,14 @@
         "data": {
           "secondary_heater": "Bryter for sekundært varmeapparat",
           "secondary_heater_timeout": "Tidsavbrudd for sekundært varmeapparat",
-          "secondary_heater_dual_mode": "Behold primært varmeapparat på når sekundært starter"
+          "secondary_heater_dual_mode": "Behold primært varmeapparat på når sekundært starter",
+          "secondary_heater_reset": "Når det primære varmeapparatet får første forsøk"
         },
         "data_description": {
           "secondary_heater": "Enhets-ID for hjelpe-/sekundærvarmeapparatets bryter. Gir ekstra oppvarmingskapasitet ved behov.",
           "secondary_heater_timeout": "Tid å vente før det sekundære varmeapparatet aktiveres etter at det primære varmeapparatet starter.",
-          "secondary_heater_dual_mode": "Hva som skjer med det primære varmeapparatet når det har gått hele tidsavbruddet uten å nå målet. På: det primære forblir på og det sekundære legges til, og resten av dagen starter begge sammen. Av: det primære slås av og det sekundære tar over, og resten av dagen bruker hver varmesyklus bare det sekundære. Uansett får det primære første forsøk igjen neste dag."
+          "secondary_heater_dual_mode": "Hva som skjer med det primære varmeapparatet når det har gått hele tidsavbruddet uten å nå målet. På: det primære forblir på og det sekundære legges til, og resten av dagen starter begge sammen. Av: det primære slås av og det sekundære tar over, og resten av dagen bruker hver varmesyklus bare det sekundære. Uansett får det primære første forsøk igjen neste dag.",
+          "secondary_heater_reset": "En gang om dagen: etter at det sekundære har gått, starter senere sykluser samme dag med det sekundære med en gang. Hver syklus: når målet nås, nullstilles dette, så hver syklus starter med det primære og det sekundære kommer først med etter tidsavbruddet."
         }
       },
       "floor_options": {

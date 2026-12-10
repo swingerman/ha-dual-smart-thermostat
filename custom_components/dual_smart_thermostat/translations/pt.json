@@ -49,6 +49,12 @@
         "dry": "Modo de desumidificação"
       }
     },
+    "secondary_heater_reset": {
+      "options": {
+        "day": "Uma vez por dia",
+        "cycle": "Todos os ciclos"
+      }
+    },
     "control_style": {
       "options": {
         "on_off": "Ligar/desligar (este termóstato decide)",
@@ -322,12 +328,14 @@
         "data": {
           "secondary_heater": "Interruptor do aquecedor secundário",
           "secondary_heater_timeout": "Tempo limite do aquecedor secundário",
-          "secondary_heater_dual_mode": "Manter o aquecedor principal ligado quando o secundário arranca"
+          "secondary_heater_dual_mode": "Manter o aquecedor principal ligado quando o secundário arranca",
+          "secondary_heater_reset": "Quando o aquecedor principal tem a primeira tentativa"
         },
         "data_description": {
           "secondary_heater": "ID da entidade do interruptor do aquecedor auxiliar/secundário. Ativado quando o aquecedor principal não consegue manter a temperatura, fornecendo capacidade de aquecimento adicional para condições de frio extremo.",
           "secondary_heater_timeout": "Tempo de espera antes de ativar o aquecedor secundário após o arranque do aquecedor principal. Evita que ambos os aquecedores arranquem em simultâneo e dá ao aquecedor principal tempo para atingir a temperatura alvo.",
-          "secondary_heater_dual_mode": "O que acontece ao aquecedor principal quando funcionou durante todo o tempo limite sem atingir o objetivo. Ligado: o principal mantém-se ligado e o secundário é adicionado, e no resto do dia ambos arrancam juntos. Desligado: o principal desliga-se e o secundário assume, e no resto do dia cada ciclo de aquecimento usa apenas o secundário. Em ambos os casos, o principal tem a primeira tentativa no dia seguinte."
+          "secondary_heater_dual_mode": "O que acontece ao aquecedor principal quando funcionou durante todo o tempo limite sem atingir o objetivo. Ligado: o principal mantém-se ligado e o secundário é adicionado, e no resto do dia ambos arrancam juntos. Desligado: o principal desliga-se e o secundário assume, e no resto do dia cada ciclo de aquecimento usa apenas o secundário. Em ambos os casos, o principal tem a primeira tentativa no dia seguinte.",
+          "secondary_heater_reset": "Uma vez por dia: depois de o secundário funcionar, os ciclos seguintes nesse dia começam logo no secundário. Todos os ciclos: atingir o objetivo apaga isto, por isso cada ciclo começa no aquecedor principal e o secundário só se junta após o tempo limite."
         }
       },
       "floor_heating": {
@@ -845,12 +853,14 @@
         "data": {
           "secondary_heater": "Interruptor do aquecedor secundário",
           "secondary_heater_timeout": "Tempo limite do aquecedor secundário",
-          "secondary_heater_dual_mode": "Manter o aquecedor principal ligado quando o secundário arranca"
+          "secondary_heater_dual_mode": "Manter o aquecedor principal ligado quando o secundário arranca",
+          "secondary_heater_reset": "Quando o aquecedor principal tem a primeira tentativa"
         },
         "data_description": {
           "secondary_heater": "ID da entidade do interruptor do aquecedor auxiliar/secundário. Fornece capacidade de aquecimento adicional quando necessário.",
           "secondary_heater_timeout": "Tempo de espera antes de ativar o aquecedor secundário após o arranque do aquecedor principal.",
-          "secondary_heater_dual_mode": "O que acontece ao aquecedor principal quando funcionou durante todo o tempo limite sem atingir o objetivo. Ligado: o principal mantém-se ligado e o secundário é adicionado, e no resto do dia ambos arrancam juntos. Desligado: o principal desliga-se e o secundário assume, e no resto do dia cada ciclo de aquecimento usa apenas o secundário. Em ambos os casos, o principal tem a primeira tentativa no dia seguinte."
+          "secondary_heater_dual_mode": "O que acontece ao aquecedor principal quando funcionou durante todo o tempo limite sem atingir o objetivo. Ligado: o principal mantém-se ligado e o secundário é adicionado, e no resto do dia ambos arrancam juntos. Desligado: o principal desliga-se e o secundário assume, e no resto do dia cada ciclo de aquecimento usa apenas o secundário. Em ambos os casos, o principal tem a primeira tentativa no dia seguinte.",
+          "secondary_heater_reset": "Uma vez por dia: depois de o secundário funcionar, os ciclos seguintes nesse dia começam logo no secundário. Todos os ciclos: atingir o objetivo apaga isto, por isso cada ciclo começa no aquecedor principal e o secundário só se junta após o tempo limite."
         }
       },
       "floor_options": {

@@ -49,6 +49,12 @@
         "dry": "Párátlanító üzemmód"
       }
     },
+    "secondary_heater_reset": {
+      "options": {
+        "day": "Naponta egyszer",
+        "cycle": "Minden ciklusban"
+      }
+    },
     "control_style": {
       "options": {
         "on_off": "Be/ki (a termosztát dönt)",
@@ -322,12 +328,14 @@
         "data": {
           "secondary_heater": "Másodlagos fűtés kapcsolója",
           "secondary_heater_timeout": "Másodlagos fűtés időtúllépése",
-          "secondary_heater_dual_mode": "Elsődleges fűtés bekapcsolva marad, amikor a másodlagos indul"
+          "secondary_heater_dual_mode": "Elsődleges fűtés bekapcsolva marad, amikor a másodlagos indul",
+          "secondary_heater_reset": "Mikor próbálkozik először az elsődleges fűtés"
         },
         "data_description": {
           "secondary_heater": "A kiegészítő/másodlagos fűtés kapcsolójának entitásazonosítója. Akkor aktiválódik, amikor az elsődleges fűtés nem tudja tartani a hőmérsékletet, és extrém hideg viszonyok között további fűtőteljesítményt biztosít.",
           "secondary_heater_timeout": "Az elsődleges fűtés elindulása után a másodlagos fűtés aktiválása előtt megvárandó idő. Megakadályozza, hogy mindkét fűtés egyszerre induljon el, és időt ad az elsődleges fűtésnek a célhőmérséklet elérésére.",
-          "secondary_heater_dual_mode": "Mi történjen az elsődleges fűtéssel, ha a teljes időkorlát alatt működött a célérték elérése nélkül. Be: az elsődleges fűtés bekapcsolva marad és a másodlagos is csatlakozik, a nap hátralévő részében mindkettő együtt indul. Ki: az elsődleges fűtés kikapcsol és a másodlagos veszi át, a nap hátralévő részében minden fűtési ciklusban csak a másodlagos működik. Mindkét esetben másnap az elsődleges fűtés próbálkozik először."
+          "secondary_heater_dual_mode": "Mi történjen az elsődleges fűtéssel, ha a teljes időkorlát alatt működött a célérték elérése nélkül. Be: az elsődleges fűtés bekapcsolva marad és a másodlagos is csatlakozik, a nap hátralévő részében mindkettő együtt indul. Ki: az elsődleges fűtés kikapcsol és a másodlagos veszi át, a nap hátralévő részében minden fűtési ciklusban csak a másodlagos működik. Mindkét esetben másnap az elsődleges fűtés próbálkozik először.",
+          "secondary_heater_reset": "Naponta egyszer: miután a másodlagos fűtés bekapcsolt, aznap a későbbi ciklusok rögtön vele indulnak. Minden ciklusban: a célhőmérséklet elérése törli ezt, így minden ciklus az elsődleges fűtéssel indul, a másodlagos csak az időtúllépés után csatlakozik."
         }
       },
       "floor_heating": {
@@ -845,12 +853,14 @@
         "data": {
           "secondary_heater": "Másodlagos fűtés kapcsolója",
           "secondary_heater_timeout": "Másodlagos fűtés időtúllépése",
-          "secondary_heater_dual_mode": "Elsődleges fűtés bekapcsolva marad, amikor a másodlagos indul"
+          "secondary_heater_dual_mode": "Elsődleges fűtés bekapcsolva marad, amikor a másodlagos indul",
+          "secondary_heater_reset": "Mikor próbálkozik először az elsődleges fűtés"
         },
         "data_description": {
           "secondary_heater": "A kiegészítő/másodlagos fűtés kapcsolójának entitásazonosítója. Szükség esetén további fűtőteljesítményt biztosít.",
           "secondary_heater_timeout": "Az elsődleges fűtés elindulása után a másodlagos fűtés aktiválása előtt megvárandó idő.",
-          "secondary_heater_dual_mode": "Mi történjen az elsődleges fűtéssel, ha a teljes időkorlát alatt működött a célérték elérése nélkül. Be: az elsődleges fűtés bekapcsolva marad és a másodlagos is csatlakozik, a nap hátralévő részében mindkettő együtt indul. Ki: az elsődleges fűtés kikapcsol és a másodlagos veszi át, a nap hátralévő részében minden fűtési ciklusban csak a másodlagos működik. Mindkét esetben másnap az elsődleges fűtés próbálkozik először."
+          "secondary_heater_dual_mode": "Mi történjen az elsődleges fűtéssel, ha a teljes időkorlát alatt működött a célérték elérése nélkül. Be: az elsődleges fűtés bekapcsolva marad és a másodlagos is csatlakozik, a nap hátralévő részében mindkettő együtt indul. Ki: az elsődleges fűtés kikapcsol és a másodlagos veszi át, a nap hátralévő részében minden fűtési ciklusban csak a másodlagos működik. Mindkét esetben másnap az elsődleges fűtés próbálkozik először.",
+          "secondary_heater_reset": "Naponta egyszer: miután a másodlagos fűtés bekapcsolt, aznap a későbbi ciklusok rögtön vele indulnak. Minden ciklusban: a célhőmérséklet elérése törli ezt, így minden ciklus az elsődleges fűtéssel indul, a másodlagos csak az időtúllépés után csatlakozik."
         }
       },
       "floor_options": {

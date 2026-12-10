@@ -10,6 +10,11 @@
       "description": "Dual mode operation only works when secondary heater is defined",
       "example": "secondary_heater: switch.aux_heater \u2192 secondary_heater_dual_mode: true"
     },
+    "secondary_heater_reset": {
+      "required_parameter": "secondary_heater",
+      "description": "Resetting the secondary heater memory per cycle only works when secondary heater is defined",
+      "example": "secondary_heater: switch.aux_heater \u2192 secondary_heater_reset: cycle"
+    },
     "max_floor_temp": {
       "required_parameter": "floor_sensor",
       "description": "Floor temperature limits only work when floor sensor is defined",
@@ -144,6 +149,12 @@
         "target": "secondary_heater_dual_mode",
         "description": "Dual mode operation only works when secondary heater is defined",
         "example": "secondary_heater: switch.aux_heater \u2192 secondary_heater_dual_mode: true"
+      },
+      {
+        "source": "secondary_heater",
+        "target": "secondary_heater_reset",
+        "description": "Resetting the secondary heater memory per cycle only works when secondary heater is defined",
+        "example": "secondary_heater: switch.aux_heater \u2192 secondary_heater_reset: cycle"
       },
       {
         "source": "floor_sensor",
@@ -394,7 +405,8 @@
       ],
       "optional": [
         "secondary_heater_timeout",
-        "secondary_heater_dual_mode"
+        "secondary_heater_dual_mode",
+        "secondary_heater_reset"
       ],
       "example": {
         "secondary_heater": "switch.aux_heater",
