@@ -11,7 +11,7 @@ services:
         # Examples: 2025.1.0, 2025.2.0, latest
         HA_VERSION: ${HA_VERSION:-2026.11.3}
         PYTHON_VERSION: ${PYTHON_VERSION:-3.14}
-    image: dual-smart-thermostat:dev
+    image: dual-smart-thermostat-dev:${DST_IMAGE_TAG:-local}
     container_name: dual_thermostat_dev
     volumes:
       # Mount source code for live editing
