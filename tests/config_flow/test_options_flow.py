@@ -1536,7 +1536,7 @@ async def test_dual_stage_options_secondary_heater_reset(
 ):
     """The options form offers secondary_heater_reset, defaulting to the saved value."""
     entry = dual_stage_config_entry
-    entry.data["aux_heater"] = "switch.aux_heater"
+    entry.data["secondary_heater"] = "switch.aux_heater"
     entry.data["secondary_heater_reset"] = "cycle"
 
     handler = OptionsFlowHandler(entry)

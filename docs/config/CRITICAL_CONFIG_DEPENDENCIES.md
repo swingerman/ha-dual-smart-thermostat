@@ -20,6 +20,7 @@ When you configure a secondary heater, these additional parameters become availa
 |-----------|-------------|---------|
 | `secondary_heater_timeout` | Delay before activating secondary heater | `00:05:00` |
 | `secondary_heater_dual_mode` | Enable dual operation mode | `true` |
+| `secondary_heater_reset` | Forget the secondary heater per `cycle` instead of per `day` | `cycle` |
 
 **Configuration Example**:
 ```yaml

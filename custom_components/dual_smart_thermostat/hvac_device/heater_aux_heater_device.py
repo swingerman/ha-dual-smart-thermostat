@@ -44,6 +44,7 @@ class HeaterAUXHeaterDevice(MultiHvacDevice):
 
         self._aux_heater_last_run: datetime = None
         self._aux_check_cancel = None
+        self.async_on_remove(self._cancel_aux_check)
 
     @property
     def _target_env_attr(self) -> str:
@@ -166,10 +167,7 @@ class HeaterAUXHeaterDevice(MultiHvacDevice):
 
         _LOGGER.info("Scheduling aux heater check")
 
-        if self._aux_check_cancel is None:
-            self.async_on_remove(self._cancel_aux_check)
-        else:
-            self._aux_check_cancel()
+        self._cancel_aux_check()
         self._aux_check_cancel = async_call_later(
             self.hass,
             self._aux_heater_timeout,
@@ -215,12 +213,14 @@ class HeaterAUXHeaterDevice(MultiHvacDevice):
 
             # maybe call device -> async_control_hvac?
             safety = is_floor_hot or any_opening_open
-            await self._async_switch(self.heater_device, False, safety)
-            await self._async_switch(self.aux_heater_device, False, safety)
+            heater_off = await self._async_switch(self.heater_device, False, safety)
+            aux_off = await self._async_switch(self.aux_heater_device, False, safety)
 
             if too_hot:
                 self._hvac_action_reason = HVACActionReason.TARGET_TEMP_REACHED
-                if self._aux_heater_reset == AUX_RESET_CYCLE:
+                self._cancel_aux_check()
+                # The cycle is over only once both stages really stopped
+                if heater_off and aux_off and self._aux_heater_reset == AUX_RESET_CYCLE:
                     self._aux_heater_last_run = None
             if is_floor_hot:
                 self._hvac_action_reason = HVACActionReason.OVERHEAT
