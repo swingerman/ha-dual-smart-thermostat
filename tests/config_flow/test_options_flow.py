@@ -1529,3 +1529,28 @@ async def test_follow_option_persists_to_the_options_flow(
         {CONF_CONTROL_STYLE: "on_off", CONF_FOLLOW_DEVICE_CHANGES: False}
     )
     assert flow.collected_config[CONF_FOLLOW_DEVICE_CHANGES] is False
+
+
+async def test_dual_stage_options_secondary_heater_reset(
+    mock_hass, dual_stage_config_entry
+):
+    """The options form offers secondary_heater_reset, defaulting to the saved value."""
+    entry = dual_stage_config_entry
+    entry.data["secondary_heater"] = "switch.aux_heater"
+    entry.data["secondary_heater_reset"] = "cycle"
+
+    handler = OptionsFlowHandler(entry)
+    handler.hass = mock_hass
+    handler.collected_config = {}
+
+    result = await handler.async_step_dual_stage_options()
+    key = next(
+        k for k in result["data_schema"].schema if str(k) == "secondary_heater_reset"
+    )
+    assert key.default() == "cycle"
+
+    # Saving the step stores the chosen value
+    result = await handler.async_step_dual_stage_options(
+        {"secondary_heater_reset": "day"}
+    )
+    assert handler.collected_config["secondary_heater_reset"] == "day"

@@ -4243,3 +4243,77 @@ async def test_aux_heater_respects_min_cycle(
     setup_sensor(hass, 25.5)
     await hass.async_block_till_done()
     assert hass.states.get(aux_switch).state == STATE_OFF
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+@pytest.mark.parametrize("dual_mode", [False, True])
+@pytest.mark.parametrize(("reset", "primary_first"), [("day", False), ("cycle", True)])
+async def test_aux_heater_reset_next_cycle(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    setup_comp_1,  # noqa: F811
+    reset: str,
+    primary_first: bool,
+    dual_mode: bool,
+) -> None:
+    """secondary_heater_reset: `cycle` gives the primary the first try again (#699)."""
+    heater_switch = "input_boolean.heater_switch"
+    aux_switch = "input_boolean.secondary_heater_switch"
+    assert await async_setup_component(
+        hass,
+        input_boolean.DOMAIN,
+        {"input_boolean": {"heater_switch": None, "secondary_heater_switch": None}},
+    )
+    assert await async_setup_component(
+        hass,
+        CLIMATE,
+        {
+            "climate": {
+                "platform": DOMAIN,
+                "name": "test",
+                "heater": heater_switch,
+                "secondary_heater": aux_switch,
+                "secondary_heater_timeout": {"seconds": 10},
+                "secondary_heater_dual_mode": dual_mode,
+                "secondary_heater_reset": reset,
+                "target_sensor": common.ENT_SENSOR,
+                "initial_hvac_mode": HVACMode.HEAT,
+                "cold_tolerance": 0.5,
+                "hot_tolerance": 0.5,
+            }
+        },
+    )
+    await hass.async_block_till_done()
+
+    setup_sensor(hass, 18)
+    await common.async_set_temperature(hass, 21)
+    await hass.async_block_till_done()
+    assert hass.states.get(heater_switch).state == STATE_ON
+    assert hass.states.get(aux_switch).state == STATE_OFF
+
+    # Primary falls behind: secondary joins
+    freezer.tick(timedelta(seconds=15))
+    common.async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get(aux_switch).state == STATE_ON
+
+    # Target reached: everything off
+    setup_sensor(hass, 22)
+    await hass.async_block_till_done()
+    assert hass.states.get(heater_switch).state == STATE_OFF
+    assert hass.states.get(aux_switch).state == STATE_OFF
+
+    # Next cycle, same day
+    setup_sensor(hass, 18)
+    await hass.async_block_till_done()
+    assert (hass.states.get(aux_switch).state == STATE_OFF) is primary_first
+    assert (hass.states.get(heater_switch).state == STATE_ON) is (
+        primary_first or dual_mode
+    )
+
+    if primary_first:
+        # Secondary still joins after the timeout
+        freezer.tick(timedelta(seconds=15))
+        common.async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+        assert hass.states.get(aux_switch).state == STATE_ON

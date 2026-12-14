@@ -9,6 +9,7 @@ from homeassistant.helpers import condition
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt
 
+from ..const import AUX_RESET_CYCLE
 from ..hvac_action_reason.hvac_action_reason import HVACActionReason
 from ..hvac_device.multi_hvac_device import MultiHvacDevice
 from ..managers.environment_manager import EnvironmentManager
@@ -39,7 +40,11 @@ class HeaterAUXHeaterDevice(MultiHvacDevice):
         self._aux_heater_timeout = self._features.aux_heater_timeout
         self._aux_heater_dual_mode = self._features.aux_heater_dual_mode
 
+        self._aux_heater_reset = self._features.aux_heater_reset
+
         self._aux_heater_last_run: datetime = None
+        self._aux_check_cancel = None
+        self.async_on_remove(self._cancel_aux_check)
 
     @property
     def _target_env_attr(self) -> str:
@@ -158,20 +163,21 @@ class HeaterAUXHeaterDevice(MultiHvacDevice):
         await self._async_switch(self.aux_heater_device, True, safety)
 
     async def _async_handle_aux_heater_havent_run_today(self, safety: bool) -> None:
-        if self._aux_heater_dual_mode:
-            await self._async_switch(self.heater_device, True, safety)
         await self._async_switch(self.heater_device, True, safety)
 
         _LOGGER.info("Scheduling aux heater check")
 
-        # can we move this to the climate entity?
-        self.async_on_remove(
-            async_call_later(
-                self.hass,
-                self._aux_heater_timeout,
-                self.async_control_devices_forced,
-            )
+        self._cancel_aux_check()
+        self._aux_check_cancel = async_call_later(
+            self.hass,
+            self._aux_heater_timeout,
+            self.async_control_devices_forced,
         )
+
+    def _cancel_aux_check(self) -> None:
+        if self._aux_check_cancel is not None:
+            self._aux_check_cancel()
+            self._aux_check_cancel = None
 
     async def _async_control_devices_when_on(self, time=None) -> None:
         """Check if we need to turn heating on or off when the heater is off."""
@@ -207,11 +213,15 @@ class HeaterAUXHeaterDevice(MultiHvacDevice):
 
             # maybe call device -> async_control_hvac?
             safety = is_floor_hot or any_opening_open
-            await self._async_switch(self.heater_device, False, safety)
-            await self._async_switch(self.aux_heater_device, False, safety)
+            heater_off = await self._async_switch(self.heater_device, False, safety)
+            aux_off = await self._async_switch(self.aux_heater_device, False, safety)
 
             if too_hot:
                 self._hvac_action_reason = HVACActionReason.TARGET_TEMP_REACHED
+                self._cancel_aux_check()
+                # The cycle is over only once both stages really stopped
+                if heater_off and aux_off and self._aux_heater_reset == AUX_RESET_CYCLE:
+                    self._aux_heater_last_run = None
             if is_floor_hot:
                 self._hvac_action_reason = HVACActionReason.OVERHEAT
             if any_opening_open:

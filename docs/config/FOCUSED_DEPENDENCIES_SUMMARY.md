@@ -10,7 +10,7 @@ This analysis identifies **22 critical configuration dependencies** where parame
 
 | **Feature** | **Enabling Parameter** | **Dependent Parameters** | **Count** |
 |-------------|------------------------|--------------------------|-----------|
-| **Secondary Heating** | `secondary_heater` | `secondary_heater_timeout`, `secondary_heater_dual_mode` | 2 |
+| **Secondary Heating** | `secondary_heater` | `secondary_heater_timeout`, `secondary_heater_dual_mode`, `secondary_heater_reset` | 3 |
 | **Floor Protection** | `floor_sensor` | `max_floor_temp`, `min_floor_temp` | 2 |
 | **Heat/Cool Mode** | `heat_cool_mode` | `target_temp_low`, `target_temp_high` | 2 |
 | **Fan Control** | `fan` | `fan_mode`, `fan_on_with_ac`, `fan_hot_tolerance`, `fan_hot_tolerance_toggle` | 4 |

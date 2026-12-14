@@ -25,9 +25,12 @@ from .climate_roles import (
     fan_shares_heater,
 )
 from .const import (
+    AUX_RESET_DAY,
+    AUX_RESET_MODES,
     CONF_AC_MODE,
     CONF_AUX_HEATER,
     CONF_AUX_HEATING_DUAL_MODE,
+    CONF_AUX_HEATING_RESET,
     CONF_AUX_HEATING_TIMEOUT,
     CONF_COLD_TOLERANCE,
     CONF_COMFORT_FLOOR_MAX_AIR_OVERSHOOT,
@@ -644,6 +647,11 @@ def get_dual_stage_schema():
             ): get_boolean_selector(),
             vol.Optional(CONF_AUX_HEATING_TIMEOUT, default=15): get_time_selector(
                 min_value=0, max_value=3600
+            ),
+            vol.Optional(
+                CONF_AUX_HEATING_RESET, default=AUX_RESET_DAY
+            ): get_select_selector(
+                AUX_RESET_MODES, translation_key=CONF_AUX_HEATING_RESET
             ),
         }
     )

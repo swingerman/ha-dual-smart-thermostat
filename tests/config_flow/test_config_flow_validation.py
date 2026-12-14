@@ -106,3 +106,25 @@ except Exception as e:
 
     traceback.print_exc()
     sys.exit(1)
+
+
+def test_dual_stage_schema_secondary_heater_reset():
+    """Config and reconfigure flows share this schema: reset defaults to `day`."""
+    import pytest
+    import voluptuous as vol
+
+    from custom_components.dual_smart_thermostat.schemas import get_dual_stage_schema
+
+    schema = get_dual_stage_schema()
+    base = {
+        "heater": "switch.h",
+        "secondary_heater": "switch.a",
+        "secondary_heater_timeout": {"seconds": 15},
+    }
+    assert schema(base)["secondary_heater_reset"] == "day"
+    assert (
+        schema({**base, "secondary_heater_reset": "cycle"})["secondary_heater_reset"]
+        == "cycle"
+    )
+    with pytest.raises(vol.Invalid):
+        schema({**base, "secondary_heater_reset": "week"})

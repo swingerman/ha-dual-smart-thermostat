@@ -283,12 +283,14 @@
         "data": {
           "secondary_heater": "Spínač sekundárneho ohrievača",
           "secondary_heater_timeout": "Časový limit sekundárneho ohrievača",
-          "secondary_heater_dual_mode": "Ponechať primárny ohrievač zapnutý, keď sa spustí sekundárny"
+          "secondary_heater_dual_mode": "Ponechať primárny ohrievač zapnutý, keď sa spustí sekundárny",
+          "secondary_heater_reset": "Kedy má primárny ohrievač prvý pokus"
         },
         "data_description": {
           "secondary_heater": "ID entity spínača pomocného/sekundárneho ohrievača. Aktivuje sa, keď primárny ohrievač nedokáže udržať teplotu, čím poskytuje dodatočnú vykurovaciu kapacitu pre extrémne chladné podmienky.",
           "secondary_heater_timeout": "Čas čakania pred aktiváciou sekundárneho ohrievača po spustení primárneho ohrievača. Zabraňuje súčasnému spusteniu oboch ohrievačov a poskytuje primárnemu ohrievaču čas na dosiahnutie cieľovej teploty.",
-          "secondary_heater_dual_mode": "Čo sa stane s primárnym ohrievačom, keď bežal celý časový limit bez dosiahnutia cieľa. Zap.: primárny zostane zapnutý a pridá sa sekundárny, zvyšok dňa sa spúšťajú spolu. Vyp.: primárny sa vypne a prevezme sekundárny, zvyšok dňa každý vykurovací cyklus používa len sekundárny. V oboch prípadoch má primárny nasledujúci deň opäť prvý pokus."
+          "secondary_heater_dual_mode": "Čo sa stane s primárnym ohrievačom, keď bežal celý časový limit bez dosiahnutia cieľa. Zap.: primárny zostane zapnutý a pridá sa sekundárny, zvyšok dňa sa spúšťajú spolu. Vyp.: primárny sa vypne a prevezme sekundárny, zvyšok dňa každý vykurovací cyklus používa len sekundárny. V oboch prípadoch má primárny nasledujúci deň opäť prvý pokus.",
+          "secondary_heater_reset": "Raz denne: keď bežal sekundárny ohrievač, ďalšie cykly v ten istý deň začnú hneď sekundárnym. Každý cyklus: dosiahnutie cieľa to vymaže, takže každý cyklus začne primárnym ohrievačom a sekundárny sa pridá až po časovom limite."
         }
       },
       "floor_heating": {
@@ -806,12 +808,14 @@
         "data": {
           "secondary_heater": "Spínač sekundárneho ohrievača",
           "secondary_heater_timeout": "Časový limit sekundárneho ohrievača",
-          "secondary_heater_dual_mode": "Ponechať primárny ohrievač zapnutý, keď sa spustí sekundárny"
+          "secondary_heater_dual_mode": "Ponechať primárny ohrievač zapnutý, keď sa spustí sekundárny",
+          "secondary_heater_reset": "Kedy má primárny ohrievač prvý pokus"
         },
         "data_description": {
           "secondary_heater": "ID entity spínača pomocného/sekundárneho ohrievača. Poskytuje dodatočnú vykurovaciu kapacitu, keď je to potrebné.",
           "secondary_heater_timeout": "Čas čakania pred aktiváciou sekundárneho ohrievača po spustení primárneho ohrievača.",
-          "secondary_heater_dual_mode": "Čo sa stane s primárnym ohrievačom, keď bežal celý časový limit bez dosiahnutia cieľa. Zap.: primárny zostane zapnutý a pridá sa sekundárny, zvyšok dňa sa spúšťajú spolu. Vyp.: primárny sa vypne a prevezme sekundárny, zvyšok dňa každý vykurovací cyklus používa len sekundárny. V oboch prípadoch má primárny nasledujúci deň opäť prvý pokus."
+          "secondary_heater_dual_mode": "Čo sa stane s primárnym ohrievačom, keď bežal celý časový limit bez dosiahnutia cieľa. Zap.: primárny zostane zapnutý a pridá sa sekundárny, zvyšok dňa sa spúšťajú spolu. Vyp.: primárny sa vypne a prevezme sekundárny, zvyšok dňa každý vykurovací cyklus používa len sekundárny. V oboch prípadoch má primárny nasledujúci deň opäť prvý pokus.",
+          "secondary_heater_reset": "Raz denne: keď bežal sekundárny ohrievač, ďalšie cykly v ten istý deň začnú hneď sekundárnym. Každý cyklus: dosiahnutie cieľa to vymaže, takže každý cyklus začne primárnym ohrievačom a sekundárny sa pridá až po časovom limite."
         }
       },
       "floor_options": {
@@ -1071,6 +1075,12 @@
         "fan_only": "Iba ventilátor",
         "heat_cool": "Režim vykurovanie/chladenie",
         "dry": "Režim sušenia"
+      }
+    },
+    "secondary_heater_reset": {
+      "options": {
+        "day": "Raz denne",
+        "cycle": "Každý cyklus"
       }
     },
     "control_style": {
