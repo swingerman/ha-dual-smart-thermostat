@@ -21,6 +21,8 @@ The Docker-based workflow provides:
 
 ### 1. Build the Development Image
 
+The `scripts/docker-*` wrappers build the image automatically. The image is tagged with a hash of `Dockerfile.dev`, `requirements*.txt`, `HA_VERSION` and `PYTHON_VERSION`, so changing any of them rebuilds on the next run (and unchanged runs reuse the image). Manual build:
+
 ```bash
 # Build with default Home Assistant version (2026.11.3)
 docker-compose build dev
@@ -82,7 +84,7 @@ HA_VERSION=2025.2.0 docker-compose build dev
 HA_VERSION=latest docker-compose build dev
 ```
 
-After building with a specific version, all commands (`docker-test`, `docker-lint`, etc.) will use that version until you rebuild.
+The scripts take the version from the environment too (e.g. `HA_VERSION=2025.2.0 ./scripts/docker-test`) and rebuild when it changes. `docker-test` prints the HA version under test.
 
 ### Running Tests
 
