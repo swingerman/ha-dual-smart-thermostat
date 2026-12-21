@@ -514,7 +514,7 @@ async def test_fan_only_set_preset_mode_invalid(
         (PRESET_ANTI_FREEZE, 5),
     ],
 )
-async def test_set_preset_mode_set_temp_keeps_preset_mode(
+async def test_set_preset_mode_set_temp_clears_preset_mode(
     hass: HomeAssistant,
     setup_comp_heat_ac_cool_fan_config_presets,  # noqa: F811
     preset,
@@ -533,14 +533,11 @@ async def test_set_preset_mode_set_temp_keeps_preset_mode(
     assert state.attributes.get("supported_features") == 401
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get("temperature") == target_temp
-    assert state.attributes.get("preset_mode") == preset
+    assert state.attributes.get("preset_mode") == PRESET_NONE
     assert state.attributes.get("supported_features") == 401
     await common.async_set_preset_mode(hass, PRESET_NONE)
     state = hass.states.get(common.ENTITY)
-    if preset == PRESET_NONE:
-        assert state.attributes.get("temperature") == target_temp
-    else:
-        assert state.attributes.get("temperature") == 23
+    assert state.attributes.get("temperature") == target_temp
 
 
 @pytest.mark.parametrize(
@@ -557,7 +554,7 @@ async def test_set_preset_mode_set_temp_keeps_preset_mode(
         (PRESET_ANTI_FREEZE, 5),
     ],
 )
-async def test_fan_only_set_preset_mode_set_temp_keeps_preset_mode(
+async def test_fan_only_set_preset_mode_set_temp_clears_preset_mode(
     hass: HomeAssistant, setup_comp_fan_only_config_presets, preset, temp  # noqa: F811
 ) -> None:
     """Test the setting preset mode then set temperature.
@@ -573,14 +570,11 @@ async def test_fan_only_set_preset_mode_set_temp_keeps_preset_mode(
     assert state.attributes.get("supported_features") == 401
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get("temperature") == target_temp
-    assert state.attributes.get("preset_mode") == preset
+    assert state.attributes.get("preset_mode") == PRESET_NONE
     assert state.attributes.get("supported_features") == 401
     await common.async_set_preset_mode(hass, PRESET_NONE)
     state = hass.states.get(common.ENTITY)
-    if preset == PRESET_NONE:
-        assert state.attributes.get("temperature") == target_temp
-    else:
-        assert state.attributes.get("temperature") == 23
+    assert state.attributes.get("temperature") == target_temp
 
 
 async def test_turn_away_mode_on_fan(

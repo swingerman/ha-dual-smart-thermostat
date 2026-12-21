@@ -27,6 +27,17 @@
           "auto_priority_comfort": "Auto: priorita komfortu"
         }
       }
+    },
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "Manuálne"
+            }
+          }
+        }
+      }
     }
   },
   "config": {

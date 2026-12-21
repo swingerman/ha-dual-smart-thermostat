@@ -194,7 +194,7 @@ async def test_restore_state(hass: HomeAssistant, hvac_mode) -> None:
             State(
                 "climate.test_thermostat",
                 hvac_mode,
-                {ATTR_TEMPERATURE: "20", ATTR_PRESET_MODE: PRESET_AWAY},
+                {ATTR_TEMPERATURE: "14", ATTR_PRESET_MODE: PRESET_AWAY},
             ),
         ),
     )
@@ -216,7 +216,7 @@ async def test_restore_state(hass: HomeAssistant, hvac_mode) -> None:
     )
     await hass.async_block_till_done()
     state = hass.states.get("climate.test_thermostat")
-    assert state.attributes[ATTR_TEMPERATURE] == 20
+    assert state.attributes[ATTR_TEMPERATURE] == 14
     assert state.attributes[ATTR_PRESET_MODE] == PRESET_AWAY
     assert state.state == hvac_mode
 
@@ -703,7 +703,7 @@ async def test_set_preset_mode_invalid(
         (PRESET_ANTI_FREEZE, 5),
     ],
 )
-async def test_set_preset_mode_set_temp_keeps_preset_mode(
+async def test_set_preset_mode_set_temp_clears_preset_mode(
     hass: HomeAssistant, setup_comp_heat_presets, preset, temp  # noqa: F811
 ) -> None:
     """Test the setting preset mode then set temperature.
@@ -719,15 +719,12 @@ async def test_set_preset_mode_set_temp_keeps_preset_mode(
     assert state.attributes.get("supported_features") == 401
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get("temperature") == target_temp
-    assert state.attributes.get("preset_mode") == preset
+    assert state.attributes.get("preset_mode") == PRESET_NONE
     assert state.attributes.get("supported_features") == 401
 
     await common.async_set_preset_mode(hass, PRESET_NONE)
     state = hass.states.get(common.ENTITY)
-    if preset == PRESET_NONE:
-        assert state.attributes.get("temperature") == target_temp
-    else:
-        assert state.attributes.get("temperature") == 23
+    assert state.attributes.get("temperature") == target_temp
 
 
 @pytest.mark.parametrize(
@@ -759,15 +756,17 @@ async def test_set_same_preset_mode_restores_preset_temp_from_modified(
 
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get("temperature") == target_temp
-    assert state.attributes.get("preset_mode") == preset
+    # a manual target off the preset clears it
+    assert state.attributes.get("preset_mode") == PRESET_NONE
 
     await common.async_set_preset_mode(hass, preset)
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get("temperature") == temp
 
+    # none restores the setpoint saved when the preset was applied (the manual one)
     await common.async_set_preset_mode(hass, PRESET_NONE)
     state = hass.states.get(common.ENTITY)
-    assert state.attributes.get("temperature") == 23
+    assert state.attributes.get("temperature") == target_temp
 
 
 ###################

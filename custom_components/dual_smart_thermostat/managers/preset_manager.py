@@ -296,6 +296,61 @@ class PresetManager(StateManager):
             _LOGGER.debug("Restoring previous target temp: %s", old_temperature)
             self._environment.target_temp = float(old_temperature)
 
+    def sync_to_values(self) -> bool:
+        """Make the active preset follow the current targets.
+
+        Keeps the active preset while its values still hold, switches to
+        another one that matches, otherwise clears to none. Clearing keeps the
+        current targets (unlike an explicit switch to none, which restores the
+        setpoint saved before the preset). Returns whether the preset changed.
+        """
+        if not self._presets:
+            return False
+        if self._preset_mode != PRESET_NONE and self._still_holds(self._preset_mode):
+            return False
+        matching = self.find_matching_preset()
+        if matching:
+            self.set_preset_mode(matching)
+            return True
+        if self._preset_mode == PRESET_NONE:
+            return False
+        _LOGGER.info(
+            "Targets no longer match preset '%s', clearing it", self._preset_mode
+        )
+        self.set_preset_mode(PRESET_NONE)
+        self._environment.keep_current_targets_as_saved()
+        self._environment.set_floor_temp_limits_from_config()
+        return True
+
+    def _still_holds(self, preset_name: str) -> bool:
+        """Whether the targets still agree with the active preset.
+
+        Lenient on purpose: a target that is unset in this mode does not
+        contradict the preset, and a template preset tracks its own values.
+        """
+        env = self._environment
+        preset = self._presets[preset_name]
+        if preset.has_templates():
+            return True
+        low = preset.get_target_temp_low(self.hass)
+        high = preset.get_target_temp_high(self.hass)
+        # range mode has no single target: the preset's range decides
+        single = (
+            None
+            if self._features.is_range_mode and (low, high) != (None, None)
+            else preset.get_temperature(self.hass)
+        )
+        pairs = (
+            (single, env.target_temp),
+            (low, env.target_temp_low),
+            (high, env.target_temp_high),
+            (preset.humidity, getattr(env, "target_humidity", None)),
+        )
+        return all(
+            want is None or have is None or self._values_equal(want, have)
+            for want, have in pairs
+        )
+
     def find_matching_preset(self) -> str | None:
         """Find a preset that matches the current environment settings.
 

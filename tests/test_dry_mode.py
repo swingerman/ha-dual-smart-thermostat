@@ -389,7 +389,7 @@ async def test_set_preset_mode_invalid(
         (PRESET_ANTI_FREEZE, 5, 70),
     ],
 )
-async def test_set_preset_mode_set_temp_keeps_preset_mode(
+async def test_set_preset_mode_set_temp_clears_preset_mode(
     hass: HomeAssistant,
     setup_comp_heat_ac_cool_dry_presets,
     preset,
@@ -414,16 +414,12 @@ async def test_set_preset_mode_set_temp_keeps_preset_mode(
     assert state.attributes.get("supported_features") == 405
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get(ATTR_TEMPERATURE) == target_temp
-    assert state.attributes.get("preset_mode") == preset
+    assert state.attributes.get("preset_mode") == PRESET_NONE
     assert state.attributes.get("supported_features") == 405
     await common.async_set_preset_mode(hass, PRESET_NONE)
     state = hass.states.get(common.ENTITY)
-    if preset == PRESET_NONE:
-        assert state.attributes.get(ATTR_TEMPERATURE) == target_temp
-        assert state.attributes.get(ATTR_HUMIDITY) == target_humidity
-    else:
-        assert state.attributes.get(ATTR_TEMPERATURE) == 23
-        assert state.attributes.get(ATTR_HUMIDITY) == 45
+    assert state.attributes.get(ATTR_TEMPERATURE) == target_temp
+    assert state.attributes.get(ATTR_HUMIDITY) == target_humidity
 
 
 async def test_set_target_temp_ac_dry_off(

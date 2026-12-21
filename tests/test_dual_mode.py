@@ -799,13 +799,13 @@ async def test_set_heat_cool_preset_mode_and_restore_prev_temp_2(
     assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == temp_low
     assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == temp_high
 
-    # set temperature updates targets and keeps preset
-    await common.async_set_temperature_range(hass, common.ENTITY, 24, 17)
+    # set temperature updates targets and clears the preset
+    await common.async_set_temperature_range(hass, common.ENTITY, 25, 15)
     await hass.async_block_till_done()
     state = hass.states.get(common.ENTITY)
-    assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == 17
-    assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == 24
-    assert state.attributes.get(ATTR_PRESET_MODE) == preset
+    assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == 15
+    assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == 25
+    assert state.attributes.get(ATTR_PRESET_MODE) == PRESET_NONE
 
     # set preset mode again should set the temps to the preset
     await common.async_set_preset_mode(hass, preset)
@@ -813,11 +813,11 @@ async def test_set_heat_cool_preset_mode_and_restore_prev_temp_2(
     assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == temp_low
     assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == temp_high
 
-    # preset none should restore the original temps
+    # preset none restores the temps from before the preset: the manual ones
     await common.async_set_preset_mode(hass, PRESET_NONE)
     state = hass.states.get(common.ENTITY)
-    assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == 18
-    assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == 22
+    assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == 15
+    assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == 25
 
     # set preset moe again should set the temps to the preset
     await common.async_set_preset_mode(hass, preset)
@@ -868,6 +868,8 @@ async def test_set_heat_cool_fan_preset_mode_and_restore_prev_temp(
 async def test_set_heat_cool_fan_restore_state(
     hass: HomeAssistant, preset  # noqa: F811
 ) -> None:
+    # none must not restore onto a preset's values, or it would be matched to it
+    high, low = (20, 18) if preset == PRESET_AWAY else (21, 19)
     common.mock_restore_cache(
         hass,
         (
@@ -875,8 +877,8 @@ async def test_set_heat_cool_fan_restore_state(
                 "climate.test_thermostat",
                 HVACMode.HEAT_COOL,
                 {
-                    ATTR_TARGET_TEMP_HIGH: "21",
-                    ATTR_TARGET_TEMP_LOW: "19",
+                    ATTR_TARGET_TEMP_HIGH: str(high),
+                    ATTR_TARGET_TEMP_LOW: str(low),
                     ATTR_PRESET_MODE: preset,
                 },
             ),
@@ -907,8 +909,8 @@ async def test_set_heat_cool_fan_restore_state(
     )
     await hass.async_block_till_done()
     state = hass.states.get("climate.test_thermostat")
-    assert state.attributes[ATTR_TARGET_TEMP_HIGH] == 21
-    assert state.attributes[ATTR_TARGET_TEMP_LOW] == 19
+    assert state.attributes[ATTR_TARGET_TEMP_HIGH] == high
+    assert state.attributes[ATTR_TARGET_TEMP_LOW] == low
     assert state.attributes[ATTR_PRESET_MODE] == preset
     assert state.state == HVACMode.HEAT_COOL
 
@@ -1012,7 +1014,7 @@ async def test_set_heat_cool_fan_restore_state_2(
                 "climate.test_thermostat",
                 hvac_mode,
                 {
-                    ATTR_TEMPERATURE: "20",
+                    ATTR_TEMPERATURE: "14",
                     ATTR_PRESET_MODE: preset,
                 },
             ),
@@ -1043,7 +1045,7 @@ async def test_set_heat_cool_fan_restore_state_2(
     )
     await hass.async_block_till_done()
     state = hass.states.get("climate.test_thermostat")
-    assert state.attributes[ATTR_TEMPERATURE] == 20
+    assert state.attributes[ATTR_TEMPERATURE] == 14
     assert state.attributes[ATTR_PRESET_MODE] == preset
     assert state.state == hvac_mode
 
@@ -1450,7 +1452,7 @@ async def test_sensor_restores_after_state_changes(
         (PRESET_ANTI_FREEZE, 5),
     ],
 )
-async def test_dual_set_preset_mode_set_temp_keeps_preset_mode(
+async def test_dual_set_preset_mode_set_temp_clears_preset_mode(
     hass: HomeAssistant, setup_comp_dual_presets, preset, temperature  # noqa: F811
 ) -> None:
     """Test the setting preset mode then set temperature.
@@ -1470,14 +1472,11 @@ async def test_dual_set_preset_mode_set_temp_keeps_preset_mode(
     )
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get("temperature") == test_target_temp
-    assert state.attributes.get("preset_mode") == preset
+    assert state.attributes.get("preset_mode") == PRESET_NONE
     assert state.attributes.get("supported_features") == 401
     await common.async_set_preset_mode(hass, PRESET_NONE)
     state = hass.states.get(common.ENTITY)
-    if preset == PRESET_NONE:
-        assert state.attributes.get("temperature") == test_target_temp
-    else:
-        assert state.attributes.get("temperature") == 23
+    assert state.attributes.get("temperature") == test_target_temp
 
 
 @pytest.mark.parametrize(
@@ -1493,7 +1492,7 @@ async def test_dual_set_preset_mode_set_temp_keeps_preset_mode(
         (PRESET_ANTI_FREEZE, 5, 32),
     ],
 )
-async def test_heat_cool_set_preset_mode_set_temp_keeps_preset_mode(
+async def test_heat_cool_set_preset_mode_set_temp_clears_preset_mode(
     hass: HomeAssistant,
     setup_comp_heat_cool_presets,  # noqa: F811
     preset,
@@ -1522,17 +1521,13 @@ async def test_heat_cool_set_preset_mode_set_temp_keeps_preset_mode(
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get("target_temp_low") == test_target_temp_low
     assert state.attributes.get("target_temp_high") == test_target_temp_high
-    assert state.attributes.get("preset_mode") == preset
+    assert state.attributes.get("preset_mode") == PRESET_NONE
     assert state.attributes.get("supported_features") == 402
 
     await common.async_set_preset_mode(hass, PRESET_NONE)
     state = hass.states.get(common.ENTITY)
-    if preset == PRESET_NONE:
-        assert state.attributes.get("target_temp_low") == test_target_temp_low
-        assert state.attributes.get("target_temp_high") == test_target_temp_high
-    else:
-        assert state.attributes.get("target_temp_low") == 18
-        assert state.attributes.get("target_temp_high") == 22
+    assert state.attributes.get("target_temp_low") == test_target_temp_low
+    assert state.attributes.get("target_temp_high") == test_target_temp_high
 
 
 @pytest.mark.parametrize(
@@ -1644,7 +1639,7 @@ async def test_heat_cool_set_preset_mode_auto_target_temps_if_range_only_presets
         (PRESET_ANTI_FREEZE, 5, 32),
     ],
 )
-async def test_heat_cool_fan_set_preset_mode_set_temp_keeps_preset_mode(
+async def test_heat_cool_fan_set_preset_mode_set_temp_clears_preset_mode(
     hass: HomeAssistant,
     setup_comp_heat_cool_fan_presets,  # noqa: F811
     preset,
@@ -1671,16 +1666,12 @@ async def test_heat_cool_fan_set_preset_mode_set_temp_keeps_preset_mode(
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get("target_temp_low") == test_target_temp_low
     assert state.attributes.get("target_temp_high") == test_target_temp_high
-    assert state.attributes.get("preset_mode") == preset
+    assert state.attributes.get("preset_mode") == PRESET_NONE
     assert state.attributes.get("supported_features") == 402
     await common.async_set_preset_mode(hass, PRESET_NONE)
     state = hass.states.get(common.ENTITY)
-    if preset == PRESET_NONE:
-        assert state.attributes.get("target_temp_low") == test_target_temp_low
-        assert state.attributes.get("target_temp_high") == test_target_temp_high
-    else:
-        assert state.attributes.get("target_temp_low") == 18
-        assert state.attributes.get("target_temp_high") == 22
+    assert state.attributes.get("target_temp_low") == test_target_temp_low
+    assert state.attributes.get("target_temp_high") == test_target_temp_high
 
 
 @pytest.mark.parametrize(
