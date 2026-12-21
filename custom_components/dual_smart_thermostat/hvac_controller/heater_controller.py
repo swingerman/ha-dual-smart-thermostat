@@ -104,7 +104,8 @@ class HeaterHvacConroller(GenericHvacController):
         ) or is_floor_cold:
             _LOGGER.info("Turning on heater (from inactive) %s", self.entity_id)
 
-            await self.async_turn_on_callback()
+            # The floor minimum is a safety start: it never waits.
+            await self.async_turn_on_callback(bypass_min_cycle=is_floor_cold)
 
             if is_floor_cold:
                 self._hvac_action_reason = HVACActionReason.LIMIT
