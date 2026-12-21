@@ -10,7 +10,7 @@ from datetime import timedelta
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.climate import DOMAIN as CLIMATE, HVACMode
-from homeassistant.const import SERVICE_TURN_ON, STATE_OFF
+from homeassistant.const import SERVICE_TURN_OFF, SERVICE_TURN_ON, STATE_OFF
 from homeassistant.core import HomeAssistant, State
 from homeassistant.setup import async_setup_component
 from homeassistant.util.unit_system import METRIC_SYSTEM
@@ -397,6 +397,139 @@ async def test_auto_min_cycle_duration_propagates_to_controller(
     state = hass.states.get(common.ENTITY)
     assert state is not None
     assert state.state == HVACMode.AUTO
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+@pytest.mark.asyncio
+async def test_auto_hand_over_waits_for_outgoing_device_min_cycle(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """A heat -> cool hand-over neither stops the heater nor starts the cooler early (#706)."""
+    # Given a heater that has just started, in AUTO with min_cycle_duration=300s.
+    hass.config.units = METRIC_SYSTEM
+    calls = setup_switch_dual(hass, ENT_COOLER_SWITCH, True, False)
+    setup_sensor(hass, 21.0)
+    assert await async_setup_component(
+        hass,
+        CLIMATE,
+        _heater_cooler_yaml(min_cycle_duration=timedelta(seconds=300)),
+    )
+    await hass.async_block_till_done()
+    await common.async_set_hvac_mode(hass, HVACMode.AUTO, common.ENTITY)
+    await hass.async_block_till_done()
+    calls.clear()
+
+    # When the room turns hot and AUTO picks COOL inside the minimum cycle.
+    freezer.tick(timedelta(seconds=60))
+    setup_sensor(hass, 25.0)
+    common.async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    # Then nothing switches yet: the heater is not stopped, the cooler not started.
+    assert not calls
+
+    # When the heater has run its minimum cycle.
+    freezer.tick(timedelta(seconds=300))
+    common.async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    # Then the heater stops and the cooler starts.
+    assert (SERVICE_TURN_OFF, common.ENT_SWITCH) in [
+        (c.service, c.data["entity_id"]) for c in calls
+    ]
+    assert (SERVICE_TURN_ON, ENT_COOLER_SWITCH) in [
+        (c.service, c.data["entity_id"]) for c in calls
+    ]
+
+
+def _switches(calls) -> list[tuple[str, str]]:
+    return [(c.service, c.data["entity_id"]) for c in calls]
+
+
+async def _setup_auto_min_cycle(
+    hass: HomeAssistant, heater_on: bool, temp: float, **extra: object
+) -> list:
+    """Heater+cooler climate in AUTO, min_cycle_duration=300s, settled (no calls)."""
+    hass.config.units = METRIC_SYSTEM
+    calls = setup_switch_dual(hass, ENT_COOLER_SWITCH, heater_on, False)
+    setup_sensor(hass, temp)
+    assert await async_setup_component(
+        hass,
+        CLIMATE,
+        _heater_cooler_yaml(min_cycle_duration=timedelta(seconds=300), **extra),
+    )
+    await hass.async_block_till_done()
+    await common.async_set_hvac_mode(hass, HVACMode.AUTO, common.ENTITY)
+    await hass.async_block_till_done()
+    calls.clear()
+    return calls
+
+
+async def _tick(hass: HomeAssistant, freezer: FrozenDateTimeFactory, seconds: int):
+    freezer.tick(timedelta(seconds=seconds))
+    common.async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+@pytest.mark.asyncio
+async def test_auto_stop_waits_for_min_cycle(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """AUTO does not stop a running heater inside the minimum cycle (#706)."""
+    # Given a heater that just started in AUTO (cold room).
+    calls = await _setup_auto_min_cycle(hass, True, 18.0)
+
+    # When the room reaches the target inside the minimum cycle.
+    await _tick(hass, freezer, 60)
+    setup_sensor(hass, 22.0)
+    await _tick(hass, freezer, 1)
+
+    # Then the heater keeps running until the minimum cycle is over.
+    assert not calls
+    await _tick(hass, freezer, 300)
+    assert (SERVICE_TURN_OFF, common.ENT_SWITCH) in _switches(calls)
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+@pytest.mark.asyncio
+async def test_auto_start_waits_for_min_cycle(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """AUTO does not restart a heater that only just stopped (#706)."""
+    # Given an idle heater that only just went off, in AUTO at target.
+    calls = await _setup_auto_min_cycle(hass, False, 21.0)
+
+    # When the room turns cold inside the minimum cycle.
+    await _tick(hass, freezer, 60)
+    setup_sensor(hass, 18.0)
+    await _tick(hass, freezer, 1)
+
+    # Then it starts only once the minimum cycle is over.
+    assert not calls
+    await _tick(hass, freezer, 300)
+    assert (SERVICE_TURN_ON, common.ENT_SWITCH) in _switches(calls)
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+@pytest.mark.asyncio
+async def test_auto_opening_stops_inside_min_cycle(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """An opening is a safety stop: AUTO stops at once, minimum cycle or not (#706)."""
+    # Given a heater that just started in AUTO, with a closed window.
+    hass.states.async_set("binary_sensor.window", STATE_OFF)
+    calls = await _setup_auto_min_cycle(
+        hass, True, 18.0, openings=["binary_sensor.window"]
+    )
+
+    # When the window opens inside the minimum cycle.
+    await _tick(hass, freezer, 5)
+    hass.states.async_set("binary_sensor.window", "on")
+    await _tick(hass, freezer, 1)
+
+    # Then the heater stops immediately.
+    assert (SERVICE_TURN_OFF, common.ENT_SWITCH) in _switches(calls)
 
 
 # ---------------------------------------------------------------------------

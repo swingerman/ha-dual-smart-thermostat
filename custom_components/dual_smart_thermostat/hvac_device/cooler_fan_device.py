@@ -191,12 +191,12 @@ class CoolerFanDevice(MultiHvacDevice):
             self.fan_device.hvac_mode = HVACMode.FAN_ONLY
             await self.fan_device.async_control_hvac(time, force_override)
             if self.cooler_device.is_active:
-                await self.cooler_device.async_turn_off()
+                await self.cooler_device.async_turn_off(bypass_min_cycle=force_override)
             self.HVACActionReason = HVACActionReason.TARGET_TEMP_NOT_REACHED_WITH_FAN
         else:
             _LOGGER.debug("outside fan tolerance")
             _LOGGER.debug("fan_hot_tolerance_on: %s", self._fan_hot_tolerance_on)
             await self.cooler_device.async_control_hvac(time, force_override)
             if self.fan_device.is_active:
-                await self.fan_device.async_turn_off()
+                await self.fan_device.async_turn_off(bypass_min_cycle=force_override)
             self.HVACActionReason = self.cooler_device.HVACActionReason

@@ -50,26 +50,17 @@ class HeaterAUXHeaterDevice(MultiHvacDevice):
     def _target_env_attr(self) -> str:
         return "_target_temp_low" if self._features.is_range_mode else "_target_temp"
 
-    async def _async_switch(self, device, on: bool, safety: bool = False) -> bool:
+    async def _async_switch(
+        self, device, on: bool, bypass_min_cycle: bool = False
+    ) -> bool:
         """Every on/off the aux device makes goes through here.
 
-        A real state change waits for min_cycle_duration unless it is a safety
-        stop/start (opening, floor limits). Same-state calls (keep-alive
-        re-sends) pass. A held change is retried via min_cycle_hold. Returns False
-        when held.
+        The device holds the minimum cycle itself; `bypass_min_cycle` (safety:
+        opening, floor limits) skips it. Returns False when held (retried via min_cycle_hold).
         """
-        if (
-            on != device.is_active
-            and not safety
-            and not device.hvac_controller.min_cycle_elapsed()
-        ):
-            _LOGGER.debug("Not switching %s: minimum cycle", device.entity_id)
-            return False
         if on:
-            await device.async_turn_on()
-        else:
-            await device.async_turn_off()
-        return True
+            return await device.async_turn_on(bypass_min_cycle=bypass_min_cycle)
+        return await device.async_turn_off(bypass_min_cycle=bypass_min_cycle)
 
     async def async_control_hvac(self, time=None, force=False):
         _LOGGER.debug({self.__class__.__name__})

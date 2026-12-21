@@ -126,7 +126,7 @@ class GenericHvacController(HvacController):
                 self.entity_id,
             )
 
-            await self.async_turn_off_callback()
+            await self.async_turn_off_callback(bypass_min_cycle=any_opening_open)
 
             if strategy.hvac_goal_reached:
                 _LOGGER.debug("setting hvac_action_reason goal reached")
@@ -182,7 +182,7 @@ class GenericHvacController(HvacController):
             # Keep-alive should only send turn_off if device is unexpectedly ON
             if self.is_active:
                 _LOGGER.info("Keep-alive - Turning off entity %s", self.entity_id)
-                await self.async_turn_off_callback()
+                await self.async_turn_off_callback(bypass_min_cycle=any_opening_open)
             else:
                 _LOGGER.debug("Keep-alive - Entity already off %s", self.entity_id)
 

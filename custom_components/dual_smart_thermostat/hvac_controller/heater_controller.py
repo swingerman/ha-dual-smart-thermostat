@@ -45,18 +45,19 @@ class HeaterHvacConroller(GenericHvacController):
 
         too_hot = strategy.hvac_goal_reached
         is_floor_hot = self._environment.is_floor_hot
+        safety = any_opening_open or is_floor_hot
         is_floor_cold = self._environment.is_floor_cold
 
         _LOGGER.debug("_async_control_device_when_on, floor cold: %s", is_floor_cold)
         _LOGGER.debug("_async_control_device_when_on, floor hot: %s", is_floor_hot)
         _LOGGER.debug("_async_control_device_when_on, too_hot: %s", too_hot)
 
-        if self.stop_held_by_min_cycle(any_opening_open or is_floor_hot):
+        if self.stop_held_by_min_cycle(safety):
             _LOGGER.debug("Not stopping %s: minimum cycle", self.entity_id)
         elif ((too_hot or is_floor_hot) or any_opening_open) and not is_floor_cold:
             _LOGGER.debug("Turning off heater %s", self.entity_id)
 
-            await self.async_turn_off_callback()
+            await self.async_turn_off_callback(bypass_min_cycle=safety)
 
             if too_hot:
                 self._hvac_action_reason = HVACActionReason.TARGET_TEMP_REACHED
@@ -92,6 +93,7 @@ class HeaterHvacConroller(GenericHvacController):
         _LOGGER.debug("too_cold: %s", strategy.hvac_goal_reached)
 
         is_floor_hot = self._environment.is_floor_hot
+        safety = any_opening_open or is_floor_hot
         is_floor_cold = self._environment.is_floor_cold
 
         if (
@@ -114,7 +116,7 @@ class HeaterHvacConroller(GenericHvacController):
             # Keep-alive should only send turn_off if device is unexpectedly ON
             if self.is_active:
                 _LOGGER.debug("Keep-alive - Turning off heater %s", self.entity_id)
-                await self.async_turn_off_callback()
+                await self.async_turn_off_callback(bypass_min_cycle=safety)
             else:
                 _LOGGER.debug("Keep-alive - Heater already off %s", self.entity_id)
 

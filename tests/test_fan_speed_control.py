@@ -115,7 +115,7 @@ async def test_fan_device_detects_preset_modes(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -150,7 +150,7 @@ async def test_fan_device_detects_percentage_support(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -177,7 +177,7 @@ async def test_fan_device_switch_no_speed_control(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "switch.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -209,7 +209,7 @@ async def test_fan_device_missing_entity_no_speed_control(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "fan.nonexistent",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -242,7 +242,7 @@ async def test_set_fan_mode_invalid_mode(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -271,7 +271,7 @@ async def test_set_fan_mode_unsupported_device(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "switch.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -313,7 +313,7 @@ async def test_turn_on_applies_fan_mode_preset(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -369,7 +369,7 @@ async def test_turn_on_applies_fan_mode_percentage(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -426,7 +426,7 @@ async def test_turn_on_without_fan_mode_set(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -464,7 +464,7 @@ async def test_turn_on_switch_device_no_fan_mode_applied(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "switch.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -523,7 +523,7 @@ async def test_turn_on_handles_fan_mode_service_failure_preset(
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -585,7 +585,7 @@ async def test_turn_on_handles_fan_mode_service_failure_percentage(
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -640,7 +640,7 @@ async def test_feature_manager_supports_fan_mode_with_preset_modes(hass: HomeAss
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -685,7 +685,7 @@ async def test_feature_manager_supports_fan_mode_with_percentage(hass: HomeAssis
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -724,7 +724,7 @@ async def test_feature_manager_no_fan_mode_support_switch(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "switch.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         environment,
         openings,
@@ -1879,7 +1879,7 @@ async def test_late_fan_ignores_other_entities(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "fan.late_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         MagicMock(spec=EnvironmentManager),
         MagicMock(spec=OpeningManager),
@@ -1905,7 +1905,7 @@ async def test_restored_fan_mode_applied_when_entity_appears_late(hass: HomeAssi
     fan_device = FanDevice(
         hass,
         "fan.late_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         MagicMock(spec=EnvironmentManager),
         MagicMock(spec=OpeningManager),
@@ -2015,7 +2015,7 @@ async def test_fan_device_exposes_its_speed_control(hass: HomeAssistant):
     fan_device = FanDevice(
         hass,
         "fan.test_fan",
-        timedelta(seconds=5),
+        timedelta(0),
         HVACMode.FAN_ONLY,
         MagicMock(spec=EnvironmentManager),
         MagicMock(spec=OpeningManager),

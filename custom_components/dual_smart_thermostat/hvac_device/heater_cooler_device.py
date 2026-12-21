@@ -114,7 +114,7 @@ class HeaterCoolerDevice(MultiHvacDevice):
             tolerance_device = ToleranceDevice.AUTO
         return too_cold, too_hot, tolerance_device
 
-    async def async_set_hvac_mode(self, hvac_mode: HVACMode):
+    async def async_set_hvac_mode(self, hvac_mode: HVACMode, force: bool = True):
 
         _LOGGER.debug("async_set_hvac_mode %s", hvac_mode)
         if hvac_mode == HVACMode.HEAT_COOL:
@@ -122,7 +122,7 @@ class HeaterCoolerDevice(MultiHvacDevice):
             self.heater_device.hvac_mode = HVACMode.HEAT
             self.cooler_device.hvac_mode = HVACMode.COOL
 
-        await super().async_set_hvac_mode(hvac_mode)
+        await super().async_set_hvac_mode(hvac_mode, force)
 
     async def _async_control_heat_cool(self, time=None, force=False) -> None:
         """Check if we need to turn heating or cooling on or off."""
@@ -135,11 +135,11 @@ class HeaterCoolerDevice(MultiHvacDevice):
             await self.async_turn_off()
             self._hvac_action_reason = HVACActionReason.OPENING
         elif self.environment.is_floor_hot and self.heater_device.is_active:
-            await self.heater_device.async_turn_off()
+            await self.heater_device.async_turn_off(bypass_min_cycle=True)
             self._hvac_action_reason = HVACActionReason.OVERHEAT
         elif self.environment.is_floor_cold:
             _LOGGER.debug("Floor is cold")
-            await self.heater_device.async_turn_on()
+            await self.heater_device.async_turn_on(bypass_min_cycle=True)
             self._hvac_action_reason = HVACActionReason.LIMIT
         else:
             await self.async_heater_cooler_toggle(time, force)
@@ -172,16 +172,22 @@ class HeaterCoolerDevice(MultiHvacDevice):
         _LOGGER.debug("_async_auto_toggle")
         _LOGGER.debug("too_cold: %s, too_hot: %s", too_cold, too_hot)
         _LOGGER.debug("time: %s, force: %s", time, force)
+        # Stop the other device first: if its minimum cycle holds the stop,
+        # starting this one would run both. Retried on the next control run.
         if too_cold:
+            if self.cooler_device.is_active and not await (
+                self.cooler_device.async_turn_off()
+            ):
+                return
             await self.heater_device.async_control_hvac(time, force)
             self._hvac_action_reason = self.heater_device.HVACActionReason
-            if self.cooler_device.is_active:
-                await self.cooler_device.async_turn_off()
         elif too_hot:
+            if self.heater_device.is_active and not await (
+                self.heater_device.async_turn_off()
+            ):
+                return
             await self.cooler_device.async_control_hvac(time, force)
             self._hvac_action_reason = self.cooler_device.HVACActionReason
-            if self.heater_device.is_active:
-                await self.heater_device.async_turn_off()
         else:
             await self.async_turn_off_all(time)
             self._hvac_action_reason = HVACActionReason.TARGET_TEMP_REACHED
