@@ -60,7 +60,7 @@ class ControlableHVACDevice(ABC):
         """Bracket one control run (set mode / control). Nothing to do by default."""
         yield
 
-    async def async_set_hvac_mode(self, hvac_mode: HVACMode):
+    async def async_set_hvac_mode(self, hvac_mode: HVACMode, force: bool = True):
         _LOGGER.info("Setting hvac mode to %s of %s", hvac_mode, self.hvac_modes)
         if hvac_mode in self.hvac_modes:
             self.hvac_mode = hvac_mode
@@ -71,7 +71,7 @@ class ControlableHVACDevice(ABC):
             await self.async_stop()
             self._hvac_action_reason = HVACActionReason.NONE
         else:
-            await self.async_control_hvac(force=True)
+            await self.async_control_hvac(force=force)
 
         _LOGGER.info("Hvac mode set to %s", self._hvac_mode)
 
@@ -140,7 +140,9 @@ class ControlableHVACDevice(ABC):
         """How long to wait before an emergency stop is allowed; None = stop now."""
         return None
 
-    async def async_turn_off_unless_used(self, in_use: set[str]) -> None:
+    async def async_turn_off_unless_used(
+        self, in_use: set[str], bypass_min_cycle: bool = True
+    ) -> bool:
         """Turn off, unless an entity we own is in use by the active device.
 
         Wrappers can share an actuator - a heater wrapper and a cooler wrapper
@@ -148,8 +150,11 @@ class ControlableHVACDevice(ABC):
         off an entity the running mode still needs (#637).
         """
         if set(self.get_device_ids()) & in_use:
-            return
-        await self.async_turn_off()
+            return True
+        # False only when the minimum cycle held the stop.
+        return (
+            await self.async_turn_off(bypass_min_cycle=bypass_min_cycle)
+        ) is not False
 
     def reset_hvac_action_reason(self) -> None:
         """Forget why the device last acted.

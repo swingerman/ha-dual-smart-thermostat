@@ -188,8 +188,18 @@ class GenericHVACDevice(
                 target_temp,
             )
 
+    # True only while a user-forced run (mode change, new setpoint) is switching.
+    _forced = False
+
     async def async_control_hvac(self, time=None, force=False):
         """Controls the HVAC of the device."""
+        self._forced = force
+        try:
+            await self._async_control_hvac(time, force)
+        finally:
+            self._forced = False
+
+    async def _async_control_hvac(self, time, force):
 
         _LOGGER.debug(
             "%s - async_control_hvac time: %s. force: %s",
@@ -276,7 +286,23 @@ class GenericHVACDevice(
         if self._hvac_mode == HVACMode.OFF:
             await self.async_stop()
 
-    async def async_turn_on(self):
+    def _switch_held(self, turn_on: bool, bypass_min_cycle: bool) -> bool:
+        """True when this on/off must wait for min_cycle_duration.
+
+        The one min-cycle gate: every controller switches through async_turn_on /
+        async_turn_off, so none can bypass it. Only `bypass_min_cycle` (safety
+        stops: opening, floor limits) and a user-forced run skip it; re-sending
+        the current state always passes.
+        """
+        held = turn_on != self.is_active and not self.hvac_controller.min_cycle_elapsed(
+            bypass_min_cycle or self._forced
+        )
+        if held:
+            _LOGGER.debug("Not switching %s: minimum cycle", self.entity_id)
+        return held
+
+    async def async_turn_on(self, *, bypass_min_cycle: bool = False) -> bool:
+        """Turn on; False when held by the minimum cycle."""
         _LOGGER.debug(
             "%s. Turning on or opening entity %s",
             self.__class__.__name__,
@@ -284,24 +310,31 @@ class GenericHVACDevice(
         )
 
         if self.entity_id is None:
-            return
+            return True
+        if self._switch_held(True, bypass_min_cycle):
+            return False
 
         await self.port.async_turn_on(self._context)
+        return True
 
-    async def async_turn_off(self):
+    async def async_turn_off(self, *, bypass_min_cycle: bool = False) -> bool:
+        """Turn off; False when held by the minimum cycle."""
         _LOGGER.debug(
             "%s. Turning off or closing entity %s",
             self.__class__.__name__,
             self.entity_id,
         )
         if self.entity_id is None:
-            return
+            return True
+        if self._switch_held(False, bypass_min_cycle):
+            return False
 
         await self.port.async_turn_off(self._context)
 
         self.hvac_power.update_hvac_power(
             self.strategy, self.target_env_attr, HVACAction.OFF
         )
+        return True
 
     def release(self) -> None:
         """The thermostat is being removed: release the port's resources."""

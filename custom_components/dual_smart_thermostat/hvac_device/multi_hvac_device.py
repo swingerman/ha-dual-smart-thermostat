@@ -56,10 +56,15 @@ class MultiHvacDevice(HVACDevice, ControlableHVACDevice):
             device.reset_hvac_action_reason()
 
     # override
-    async def async_turn_off_unless_used(self, in_use: set[str]) -> None:
+    async def async_turn_off_unless_used(
+        self, in_use: set[str], bypass_min_cycle: bool = True
+    ) -> bool:
         """Push the check down to the sub-devices so shared ones are spared."""
+        stopped = True
         for device in self.hvac_devices:
-            await device.async_turn_off_unless_used(in_use)
+            if not await device.async_turn_off_unless_used(in_use, bypass_min_cycle):
+                stopped = False
+        return stopped
 
     @callback
     def on_entity_state_changed(self, entity_id: str, new_state: State) -> None:
@@ -146,13 +151,13 @@ class MultiHvacDevice(HVACDevice, ControlableHVACDevice):
             if hvac_mode in device.hvac_modes:
                 device.hvac_mode = hvac_mode
 
-    async def async_set_hvac_mode(self, hvac_mode: HVACMode):
+    async def async_set_hvac_mode(self, hvac_mode: HVACMode, force: bool = True):
         # The pass belongs to the device: whoever calls, a role stop on a shared
         # climate waits for the end of the run (passes nest).
         async with self.control_pass():
-            await self._async_set_hvac_mode(hvac_mode)
+            await self._async_set_hvac_mode(hvac_mode, force)
 
-    async def _async_set_hvac_mode(self, hvac_mode: HVACMode):
+    async def _async_set_hvac_mode(self, hvac_mode: HVACMode, force: bool):
         _LOGGER.info(
             "Attempting to set hvac mode to %s of %s", hvac_mode, self.hvac_modes
         )
@@ -178,7 +183,7 @@ class MultiHvacDevice(HVACDevice, ControlableHVACDevice):
 
         self.set_sub_devices_hvac_mode(hvac_mode)
 
-        await self.async_control_hvac(force=True)
+        await self.async_control_hvac(force=force)
 
         _LOGGER.info("Hvac mode set to %s", self._hvac_mode)
 
@@ -212,9 +217,18 @@ class MultiHvacDevice(HVACDevice, ControlableHVACDevice):
             if not port.role_scoped
         }
 
+        held = False
         for device in self.hvac_devices:
             if self.hvac_mode not in device.hvac_modes and device.is_active:
-                await device.async_turn_off_unless_used(in_use)
+                if not await device.async_turn_off_unless_used(
+                    in_use, bypass_min_cycle=force
+                ):
+                    held = True
+
+        # A hand-over waits for the outgoing device's minimum cycle: starting
+        # the new one now would run both. Retried on the next control run.
+        if held:
+            return
 
         for device in self.hvac_devices:
             if self.hvac_mode in device.hvac_modes:
