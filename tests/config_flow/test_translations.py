@@ -163,3 +163,17 @@ def test_climate_control_strings_exist_in_english():
     assert errors <= set(en["config"]["error"])
     assert errors - {"sensor_required"} <= set(en["options"]["error"])
     assert {"on_off", "setpoint"} <= set(en["selector"]["control_style"]["options"])
+
+
+def test_none_preset_is_labelled_manual_in_every_language():
+    """#492: the `none` preset shows as a translated "Manual" in the UI."""
+    files = list(
+        Path("custom_components/dual_smart_thermostat/translations").glob("*.json")
+    )
+    assert files
+    for path in files:
+        data = json.loads(path.read_text())
+        state = data["entity"]["climate"]["thermostat"]["state_attributes"][
+            "preset_mode"
+        ]["state"]
+        assert state["none"], path

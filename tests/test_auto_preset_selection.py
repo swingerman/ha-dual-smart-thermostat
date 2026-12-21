@@ -17,14 +17,17 @@ from homeassistant.components.climate import (
     PRESET_NONE,
     SERVICE_SET_HUMIDITY,
     SERVICE_SET_TEMPERATURE,
+    HVACMode,
 )
 from homeassistant.components.humidifier import ATTR_HUMIDITY
 from homeassistant.const import ATTR_TEMPERATURE
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CoreState, HomeAssistant, State
 from homeassistant.setup import async_setup_component
 import pytest
 
 from custom_components.dual_smart_thermostat.const import DOMAIN
+
+from . import common
 
 
 @pytest.fixture
@@ -391,14 +394,10 @@ class TestAutoPresetSelection:
         state = hass.states.get("climate.test_thermostat")
         assert state.attributes.get(ATTR_PRESET_MODE) == PRESET_ECO
 
-    async def test_auto_select_preset_preserves_existing_preset_when_no_match(
+    async def test_manual_change_off_preset_clears_it_and_keeps_target(
         self, hass: HomeAssistant, setup_thermostat_with_presets
     ):
-        """Test that existing preset is preserved when no match is found.
-
-        Scenario: User is in comfort preset, sets temperature that doesn't match any preset.
-        """
-        # Given: Thermostat is set to comfort preset
+        """#705: a manual target matching no preset clears the preset, keeps the target."""
         await hass.services.async_call(
             "climate",
             "set_preset_mode",
@@ -407,7 +406,6 @@ class TestAutoPresetSelection:
         )
         await hass.async_block_till_done()
 
-        # When: User sets temperature that doesn't match any preset
         await hass.services.async_call(
             "climate",
             SERVICE_SET_TEMPERATURE,
@@ -416,6 +414,149 @@ class TestAutoPresetSelection:
         )
         await hass.async_block_till_done()
 
-        # Then: Should remain in comfort preset
         state = hass.states.get("climate.test_thermostat")
+        assert state.attributes.get(ATTR_PRESET_MODE) == PRESET_NONE
+        assert state.attributes.get(ATTR_TEMPERATURE) == 25.0
+
+    async def test_same_value_keeps_preset(
+        self, hass: HomeAssistant, setup_thermostat_with_presets
+    ):
+        """Re-sending the preset's own target keeps the preset."""
+        await hass.services.async_call(
+            "climate",
+            "set_preset_mode",
+            {ATTR_PRESET_MODE: PRESET_COMFORT, "entity_id": "climate.test_thermostat"},
+            blocking=True,
+        )
+        await hass.services.async_call(
+            "climate",
+            SERVICE_SET_TEMPERATURE,
+            {ATTR_TEMPERATURE: 23.0, "entity_id": "climate.test_thermostat"},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+
+        state = hass.states.get("climate.test_thermostat")
+        assert state.attributes.get(ATTR_PRESET_MODE) == PRESET_COMFORT
+
+    async def test_explicit_none_still_restores_saved_target(
+        self, hass: HomeAssistant, setup_thermostat_with_presets
+    ):
+        """Picking none by hand restores the setpoint saved before the preset."""
+        await hass.services.async_call(
+            "climate",
+            SERVICE_SET_TEMPERATURE,
+            {ATTR_TEMPERATURE: 20.0, "entity_id": "climate.test_thermostat"},
+            blocking=True,
+        )
+        for mode in (PRESET_COMFORT, PRESET_NONE):
+            await hass.services.async_call(
+                "climate",
+                "set_preset_mode",
+                {ATTR_PRESET_MODE: mode, "entity_id": "climate.test_thermostat"},
+                blocking=True,
+            )
+        await hass.async_block_till_done()
+
+        state = hass.states.get("climate.test_thermostat")
+        assert state.attributes.get(ATTR_PRESET_MODE) == PRESET_NONE
+        assert state.attributes.get(ATTR_TEMPERATURE) == 20.0
+
+    async def test_range_change_off_preset_clears_it(
+        self, hass: HomeAssistant, setup_thermostat_with_range_presets
+    ):
+        """heat_cool range edited off the preset clears it, keeps the range."""
+        await hass.services.async_call(
+            "climate",
+            "set_preset_mode",
+            {
+                ATTR_PRESET_MODE: PRESET_HOME,
+                "entity_id": "climate.test_thermostat_range",
+            },
+            blocking=True,
+        )
+        await hass.services.async_call(
+            "climate",
+            SERVICE_SET_TEMPERATURE,
+            {
+                ATTR_TARGET_TEMP_LOW: 19.0,
+                ATTR_TARGET_TEMP_HIGH: 23.0,
+                "entity_id": "climate.test_thermostat_range",
+            },
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+
+        state = hass.states.get("climate.test_thermostat_range")
+        assert state.attributes.get(ATTR_PRESET_MODE) == PRESET_NONE
+        assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == 19.0
+        assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == 23.0
+
+    async def test_humidity_change_off_preset_clears_it(
+        self, hass: HomeAssistant, setup_thermostat_with_humidity_presets
+    ):
+        """A humidity target that no longer matches the preset clears it."""
+        entity = "climate.test_thermostat_humidity"
+        await hass.services.async_call(
+            "climate",
+            "set_preset_mode",
+            {ATTR_PRESET_MODE: PRESET_ECO, "entity_id": entity},
+            blocking=True,
+        )
+        await hass.services.async_call(
+            "climate",
+            SERVICE_SET_HUMIDITY,
+            {ATTR_HUMIDITY: 60.0, "entity_id": entity},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+
+        state = hass.states.get(entity)
+        assert state.attributes.get(ATTR_PRESET_MODE) == PRESET_NONE
+        assert state.attributes.get(ATTR_TEMPERATURE) == 18.0
+        assert state.attributes.get(ATTR_HUMIDITY) == 60.0
+
+    async def test_restore_clears_preset_whose_target_was_changed(
+        self, hass: HomeAssistant
+    ):
+        """State saved with a preset but a hand-changed target restores as none."""
+        common.mock_restore_cache(
+            hass,
+            (
+                State(
+                    "climate.test_restore",
+                    HVACMode.HEAT,
+                    {ATTR_PRESET_MODE: PRESET_COMFORT, ATTR_TEMPERATURE: "25"},
+                ),
+                State(
+                    "climate.test_restore_ok",
+                    HVACMode.HEAT,
+                    {ATTR_PRESET_MODE: PRESET_COMFORT, ATTR_TEMPERATURE: "23"},
+                ),
+            ),
+        )
+        hass.set_state(CoreState.starting)
+        assert await async_setup_component(
+            hass,
+            "climate",
+            {
+                "climate": [
+                    {
+                        "platform": DOMAIN,
+                        "name": name,
+                        "heater": "switch.test_heater",
+                        "target_sensor": "sensor.test_temperature",
+                        PRESET_AWAY: {"temperature": 16.0},
+                        PRESET_COMFORT: {"temperature": 23.0},
+                    }
+                    for name in ("test_restore", "test_restore_ok")
+                ]
+            },
+        )
+        await hass.async_block_till_done()
+
+        state = hass.states.get("climate.test_restore")
+        assert state.attributes.get(ATTR_PRESET_MODE) == PRESET_NONE
+        assert state.attributes.get(ATTR_TEMPERATURE) == 25.0
+        state = hass.states.get("climate.test_restore_ok")
         assert state.attributes.get(ATTR_PRESET_MODE) == PRESET_COMFORT

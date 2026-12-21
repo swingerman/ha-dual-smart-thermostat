@@ -587,6 +587,7 @@ class DualSmartThermostat(ClimateEntity, RestoreEntity):
     ) -> None:
         """Initialize the thermostat."""
         self._attr_name = name
+        self._attr_translation_key = "thermostat"
         self._attr_unique_id = unique_id
 
         # hvac device
@@ -1008,6 +1009,9 @@ class DualSmartThermostat(ClimateEntity, RestoreEntity):
                     self.presets.preset_env,
                     self.features.is_range_mode,
                 )
+
+            # A restored preset whose targets were changed by hand no longer applies.
+            await self._check_auto_preset_selection()
 
             _LOGGER.debug(
                 "startup hvac_action_reason: %s",
@@ -2010,6 +2014,9 @@ class DualSmartThermostat(ClimateEntity, RestoreEntity):
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Set new preset mode."""
         old_preset_mode = self.presets.preset_mode
+        if preset_mode == PRESET_NONE and old_preset_mode == PRESET_NONE:
+            # Already none (possibly cleared by a manual change): keep the targets.
+            return
 
         _LOGGER.info(
             "Climate Setting preset mode: %s, old_preset_mode: %s, is_range_mode: %s",
@@ -2080,17 +2087,10 @@ class DualSmartThermostat(ClimateEntity, RestoreEntity):
         self.schedule_update_ha_state(True)
 
     async def _check_auto_preset_selection(self) -> None:
-        """Check if current values match any preset and auto-select it."""
-        if not self.presets.has_presets:
-            return
-
-        matching_preset = self.presets.find_matching_preset()
-        if matching_preset:
-            _LOGGER.info(
-                "Auto-selecting preset '%s' due to matching values", matching_preset
-            )
-            self.presets.set_preset_mode(matching_preset)
+        """Make the preset follow a manual target change (match or none)."""
+        if self.presets.sync_to_values():
             self._attr_preset_mode = self.presets.preset_mode
+            await self._setup_template_listeners()
 
     async def async_turn_on(self) -> None:
         """Turn on the device."""

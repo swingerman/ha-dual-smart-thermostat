@@ -868,7 +868,7 @@ async def test_set_preset_mode_invalid(
         (PRESET_ANTI_FREEZE, 5),
     ],
 )
-async def test_set_preset_mode_set_temp_keeps_preset_mode(
+async def test_set_preset_mode_set_temp_clears_preset_mode(
     hass: HomeAssistant,
     setup_comp_heat_pump_presets,
     preset,
@@ -890,15 +890,12 @@ async def test_set_preset_mode_set_temp_keeps_preset_mode(
 
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get(ATTR_TEMPERATURE) == target_temp
-    assert state.attributes.get("preset_mode") == preset
+    assert state.attributes.get("preset_mode") == PRESET_NONE
     assert state.attributes.get("supported_features") == 401
     await common.async_set_preset_mode(hass, PRESET_NONE)
 
     state = hass.states.get(common.ENTITY)
-    if preset == PRESET_NONE:
-        assert state.attributes.get(ATTR_TEMPERATURE) == target_temp
-    else:
-        assert state.attributes.get(ATTR_TEMPERATURE) == 23
+    assert state.attributes.get(ATTR_TEMPERATURE) == target_temp
 
 
 @pytest.mark.parametrize(
@@ -915,7 +912,7 @@ async def test_set_preset_mode_set_temp_keeps_preset_mode(
         (PRESET_ANTI_FREEZE, 5, 32),
     ],
 )
-async def test_set_preset_mode_heat_cool_set_temp_keeps_preset_mode(
+async def test_set_preset_mode_heat_cool_set_temp_clears_preset_mode(
     hass: HomeAssistant,
     setup_comp_heat_pump_heat_cool_presets,
     preset,
@@ -943,17 +940,13 @@ async def test_set_preset_mode_heat_cool_set_temp_keeps_preset_mode(
     state = hass.states.get(common.ENTITY)
     assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == target_temp_low
     assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == target_temp_high
-    assert state.attributes.get("preset_mode") == preset
+    assert state.attributes.get("preset_mode") == PRESET_NONE
     assert state.attributes.get("supported_features") == 402
     await common.async_set_preset_mode(hass, PRESET_NONE)
 
     state = hass.states.get(common.ENTITY)
-    if preset == PRESET_NONE:
-        assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == target_temp_low
-        assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == target_temp_high
-    else:
-        assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == 18
-        assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == 22
+    assert state.attributes.get(ATTR_TARGET_TEMP_LOW) == target_temp_low
+    assert state.attributes.get(ATTR_TARGET_TEMP_HIGH) == target_temp_high
 
 
 # async def test_set_target_temp_off(

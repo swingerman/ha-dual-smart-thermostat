@@ -27,6 +27,17 @@
           "auto_priority_comfort": "Авто: пріоритет комфорту"
         }
       }
+    },
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "Ручний"
+            }
+          }
+        }
+      }
     }
   },
   "selector": {

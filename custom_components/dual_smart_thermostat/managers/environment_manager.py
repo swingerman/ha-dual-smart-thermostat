@@ -892,7 +892,7 @@ class EnvironmentManager(StateManager):
             self._set_temps_when_no_preset_mode(
                 hvac_mode, is_range_mode, supports_temp_range, old_preset_mode
             )
-            self._set_floor_temp_limits_from_config()
+            self.set_floor_temp_limits_from_config()
         else:
             self._set_temps_when_have_preset_mode(
                 preset_env,
@@ -1127,7 +1127,14 @@ class EnvironmentManager(StateManager):
         self.max_floor_temp = preset_max if preset_max is not None else config_max
         self.min_floor_temp = preset_min if preset_min is not None else config_min
 
-    def _set_floor_temp_limits_from_config(self) -> None:
+    def keep_current_targets_as_saved(self) -> None:
+        """Make the current targets the ones a later switch to none restores."""
+        self.saved_target_temp = self.target_temp
+        self.saved_target_temp_low = self.target_temp_low
+        self.saved_target_temp_high = self.target_temp_high
+        self.saved_target_humidity = self.target_humidity
+
+    def set_floor_temp_limits_from_config(self) -> None:
         _LOGGER.debug("Setting floor temp limits from config")
         self._min_floor_temp, self._max_floor_temp = self._config_floor_temp_limits()
 

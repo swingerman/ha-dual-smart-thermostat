@@ -27,6 +27,17 @@
           "auto_priority_comfort": "Automatikus: komfort elsőbbsége"
         }
       }
+    },
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "Manuális"
+            }
+          }
+        }
+      }
     }
   },
   "selector": {
